@@ -1,62 +1,68 @@
 # Next Generation Model
 
-Agente de programación local: un modelo coder pequeño (7B Q4) o un MoE de 30B (Qwen3-Coder 30B-A3B Q4) servido con
-llama.cpp, más herramientas alrededor: documentación oficial indexada (FTS5), ejecución real del código, bucle de
-reparación con el error del compilador y verificadores por lenguaje (Python, JavaScript, Rust, C#, GDScript y HTML).
+A local coding agent: a small coder model (7B Q4) or a 30B mixture-of-experts model (Qwen3-Coder 30B-A3B Q4) served
+with llama.cpp, wrapped in tooling: indexed official documentation (SQLite FTS5), real code execution, a repair loop
+that feeds the compiler's error back to the model, and per-language verifiers (Python, JavaScript, Rust, C#,
+GDScript and HTML).
 
-No entrena ni recorta ningún modelo: la mejora viene del arnés. Todo corre en local; solo usa la biblioteca estándar de Python.
+It does not train or prune any model: the gains come from the harness. Everything runs locally and the code uses only
+the Python standard library.
 
-## Resultados medidos
+> The prompts, task descriptions and project notes (`docs/ESTADO.md`) are written in Spanish.
 
-Máquina: portátil con RTX 5070 Ti de 12 GB de VRAM y 32 GB de RAM, Windows 11. Detalle y método en `docs/ESTADO.md`;
-datos en `docs/*.json`.
+## Measured results
 
-| | Resultado |
+Machine: laptop with an RTX 5070 Ti (12 GB VRAM) and 32 GB RAM, Windows 11. Details and methodology are in
+`docs/ESTADO.md`; raw data is in `docs/*.json`.
+
+| | Result |
 |---|---|
-| 7B pelado, 156 tareas con tests ocultos (5 lenguajes) | 123/156 |
-| 7B con arnés (tarjetas de sintaxis, error real, pistas de docs, reglas) | 144/156 |
-| MoE 30B-A3B con el mismo arnés | 156/156 |
-| Velocidad 7B con drafter 0,5B | ~147 tok/s |
-| Velocidad MoE 30B con caché de expertos en GPU | ~93 tok/s (37 antes de afinar) |
+| Bare 7B, 156 tasks with hidden tests (5 languages) | 123/156 |
+| 7B with the harness (syntax cards, real error, doc hints, rules) | 144/156 |
+| 30B-A3B MoE with the same harness | 156/156 |
+| 7B speed with a 0.5B draft model | ~147 tok/s |
+| 30B MoE speed with a GPU expert cache | ~93 tok/s (37 before tuning) |
 
-Cifras de una sola máquina y una sola pasada por configuración (ruido ~±5 %). Los números de modo eco están en `docs/ESTADO.md`.
+Figures come from a single machine and a single pass per configuration (noise around ±5 %). Eco-mode numbers are in
+`docs/ESTADO.md`.
 
-## Requisitos
+## Requirements
 
 - Python 3.12.
-- llama.cpp (build b13145 con CUDA) en `tools/llama/`. No se incluye.
-- Los modelos GGUF se leen de los blobs de Ollama: `ollama pull qwen2.5-coder:7b`, `qwen2.5-coder:0.5b` y `qwen3-coder:30b`.
-- Para evaluar cada lenguaje: Node, Rust, .NET, Godot 4.7 (.NET) y Chrome, según lo que uses.
-- Variables de entorno opcionales: `NGM_GODOT` (ejecutable de consola de Godot), `NGM_GODOT_DIR` (carpeta de Godot .NET con `GodotSharp/`), `NGM_CHROME`.
+- llama.cpp (build b13145 with CUDA) in `tools/llama/`. Not included.
+- GGUF models are read from Ollama's blobs: `ollama pull qwen2.5-coder:7b`, `qwen2.5-coder:0.5b` and `qwen3-coder:30b`.
+- To evaluate each language you need Node, Rust, .NET, Godot 4.7 (.NET) and Chrome, depending on what you use.
+- Optional environment variables: `NGM_GODOT` (Godot console executable), `NGM_GODOT_DIR` (Godot .NET folder that
+  contains `GodotSharp/`), `NGM_CHROME`.
 
-No se ha probado la instalación desde cero en otra máquina.
+A from-scratch install on another machine has not been tested.
 
-## Uso
+## Usage
 
-Siempre `python -I` y desde la raíz del repositorio.
+Always run `python -I` from the repository root.
 
 ```
-python -I scripts/serve.py [--moe]                    # servidor en el puerto 8089
-python -I scripts/agent.py "tarea" --lang python      # agente (necesita el servidor)
-python -I scripts/docs_index.py --all --reset         # genera data/docs.sqlite (~145 MB)
-python -I scripts/validate_harness.py                 # valida el arnés de los 5 lenguajes
+python -I scripts/serve.py [--moe]                    # server on port 8089
+python -I scripts/agent.py "task" --lang python       # agent (needs the server)
+python -I scripts/docs_index.py --all --reset         # builds data/docs.sqlite (~145 MB)
+python -I scripts/validate_harness.py                 # validates the harness for the 5 languages
 python -I scripts/run_ab.py --cond base|full --workers 4 --set dev|holdout|holdout2|all --out docs/x.json
 python -I scripts/ab_report.py docs/ab_base_all.json docs/ab_full_rules.json
-python -I scripts/bench_tune.py [grupo]               # barridos de rendimiento de llama-server
-python -I scripts/docs_mcp.py                         # servidor MCP de documentación
-python -I scripts/mcp_server.py                       # servidor MCP que delega tareas al modelo local
+python -I scripts/bench_tune.py [group]               # llama-server performance sweeps
+python -I scripts/docs_mcp.py                         # documentation MCP server
+python -I scripts/mcp_server.py                       # MCP server that delegates tasks to the local model
 ```
 
-## Aviso sobre las evaluaciones
+## Note on the evaluation sets
 
-Las 156 tareas y sus tests ocultos están en `scripts/langs.py`. Al ser públicas pueden acabar en datos de entrenamiento
-de otros modelos, lo que inflaría resultados futuros. El conjunto `holdout` ya se usó para ajustar y no sirve para
-afirmar mejoras; solo `holdout2` se mantuvo sin tocar.
+The 156 tasks and their hidden tests live in `scripts/langs.py`. Being public, they may end up in other models'
+training data, which would inflate future results. The `holdout` set was already used for tuning and cannot support
+improvement claims; only `holdout2` was kept untouched.
 
-## Estado
+## Status
 
-`docs/ESTADO.md` es la fuente de decisiones, mediciones y pendientes.
+`docs/ESTADO.md` is the source of truth for decisions, measurements and open items.
 
-## Licencia
+## License
 
-MIT, ver `LICENSE`.
+MIT, see `LICENSE`.
