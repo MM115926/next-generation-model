@@ -1,0 +1,831 @@
+{
+ "resumen": {
+  "n": 164,
+  "single": 0.8719512195121951,
+  "repair": 0.8719512195121951,
+  "rounds": 3,
+  "segundos": 1100
+ },
+ "filas": [
+  {
+   "id": "HumanEval/0",
+   "single": true,
+   "repair": true
+  },
+  {
+   "id": "HumanEval/1",
+   "single": true,
+   "repair": true
+  },
+  {
+   "id": "HumanEval/2",
+   "single": true,
+   "repair": true
+  },
+  {
+   "id": "HumanEval/3",
+   "single": true,
+   "repair": true
+  },
+  {
+   "id": "HumanEval/4",
+   "single": true,
+   "repair": true
+  },
+  {
+   "id": "HumanEval/5",
+   "single": true,
+   "repair": true
+  },
+  {
+   "id": "HumanEval/6",
+   "single": true,
+   "repair": true
+  },
+  {
+   "id": "HumanEval/7",
+   "single": true,
+   "repair": true
+  },
+  {
+   "id": "HumanEval/8",
+   "single": true,
+   "repair": true
+  },
+  {
+   "id": "HumanEval/9",
+   "single": true,
+   "repair": true
+  },
+  {
+   "id": "HumanEval/10",
+   "single": false,
+   "repair": false
+  },
+  {
+   "id": "HumanEval/11",
+   "single": true,
+   "repair": true
+  },
+  {
+   "id": "HumanEval/12",
+   "single": true,
+   "repair": true
+  },
+  {
+   "id": "HumanEval/13",
+   "single": true,
+   "repair": true
+  },
+  {
+   "id": "HumanEval/14",
+   "single": true,
+   "repair": true
+  },
+  {
+   "id": "HumanEval/15",
+   "single": true,
+   "repair": true
+  },
+  {
+   "id": "HumanEval/16",
+   "single": true,
+   "repair": true
+  },
+  {
+   "id": "HumanEval/17",
+   "single": true,
+   "repair": true
+  },
+  {
+   "id": "HumanEval/18",
+   "single": true,
+   "repair": true
+  },
+  {
+   "id": "HumanEval/19",
+   "single": true,
+   "repair": true
+  },
+  {
+   "id": "HumanEval/20",
+   "single": true,
+   "repair": true
+  },
+  {
+   "id": "HumanEval/21",
+   "single": true,
+   "repair": true
+  },
+  {
+   "id": "HumanEval/22",
+   "single": true,
+   "repair": true
+  },
+  {
+   "id": "HumanEval/23",
+   "single": true,
+   "repair": true
+  },
+  {
+   "id": "HumanEval/24",
+   "single": true,
+   "repair": true
+  },
+  {
+   "id": "HumanEval/25",
+   "single": true,
+   "repair": true
+  },
+  {
+   "id": "HumanEval/26",
+   "single": false,
+   "repair": false
+  },
+  {
+   "id": "HumanEval/27",
+   "single": true,
+   "repair": true
+  },
+  {
+   "id": "HumanEval/28",
+   "single": true,
+   "repair": true
+  },
+  {
+   "id": "HumanEval/29",
+   "single": true,
+   "repair": true
+  },
+  {
+   "id": "HumanEval/30",
+   "single": true,
+   "repair": true
+  },
+  {
+   "id": "HumanEval/31",
+   "single": true,
+   "repair": true
+  },
+  {
+   "id": "HumanEval/32",
+   "single": false,
+   "repair": false
+  },
+  {
+   "id": "HumanEval/33",
+   "single": false,
+   "repair": false
+  },
+  {
+   "id": "HumanEval/34",
+   "single": true,
+   "repair": true
+  },
+  {
+   "id": "HumanEval/35",
+   "single": true,
+   "repair": true
+  },
+  {
+   "id": "HumanEval/36",
+   "single": true,
+   "repair": true
+  },
+  {
+   "id": "HumanEval/37",
+   "single": true,
+   "repair": true
+  },
+  {
+   "id": "HumanEval/38",
+   "single": true,
+   "repair": true
+  },
+  {
+   "id": "HumanEval/39",
+   "single": true,
+   "repair": true
+  },
+  {
+   "id": "HumanEval/40",
+   "single": true,
+   "repair": true
+  },
+  {
+   "id": "HumanEval/41",
+   "single": true,
+   "repair": true
+  },
+  {
+   "id": "HumanEval/42",
+   "single": true,
+   "repair": true
+  },
+  {
+   "id": "HumanEval/43",
+   "single": true,
+   "repair": true
+  },
+  {
+   "id": "HumanEval/44",
+   "single": true,
+   "repair": true
+  },
+  {
+   "id": "HumanEval/45",
+   "single": true,
+   "repair": true
+  },
+  {
+   "id": "HumanEval/46",
+   "single": true,
+   "repair": true
+  },
+  {
+   "id": "HumanEval/47",
+   "single": true,
+   "repair": true
+  },
+  {
+   "id": "HumanEval/48",
+   "single": true,
+   "repair": true
+  },
+  {
+   "id": "HumanEval/49",
+   "single": true,
+   "repair": true
+  },
+  {
+   "id": "HumanEval/50",
+   "single": true,
+   "repair": true
+  },
+  {
+   "id": "HumanEval/51",
+   "single": true,
+   "repair": true
+  },
+  {
+   "id": "HumanEval/52",
+   "single": true,
+   "repair": true
+  },
+  {
+   "id": "HumanEval/53",
+   "single": true,
+   "repair": true
+  },
+  {
+   "id": "HumanEval/54",
+   "single": true,
+   "repair": true
+  },
+  {
+   "id": "HumanEval/55",
+   "single": true,
+   "repair": true
+  },
+  {
+   "id": "HumanEval/56",
+   "single": true,
+   "repair": true
+  },
+  {
+   "id": "HumanEval/57",
+   "single": true,
+   "repair": true
+  },
+  {
+   "id": "HumanEval/58",
+   "single": true,
+   "repair": true
+  },
+  {
+   "id": "HumanEval/59",
+   "single": true,
+   "repair": true
+  },
+  {
+   "id": "HumanEval/60",
+   "single": true,
+   "repair": true
+  },
+  {
+   "id": "HumanEval/61",
+   "single": true,
+   "repair": true
+  },
+  {
+   "id": "HumanEval/62",
+   "single": true,
+   "repair": true
+  },
+  {
+   "id": "HumanEval/63",
+   "single": true,
+   "repair": true
+  },
+  {
+   "id": "HumanEval/64",
+   "single": false,
+   "repair": false
+  },
+  {
+   "id": "HumanEval/65",
+   "single": false,
+   "repair": false
+  },
+  {
+   "id": "HumanEval/66",
+   "single": true,
+   "repair": true
+  },
+  {
+   "id": "HumanEval/67",
+   "single": true,
+   "repair": true
+  },
+  {
+   "id": "HumanEval/68",
+   "single": true,
+   "repair": true
+  },
+  {
+   "id": "HumanEval/69",
+   "single": true,
+   "repair": true
+  },
+  {
+   "id": "HumanEval/70",
+   "single": true,
+   "repair": true
+  },
+  {
+   "id": "HumanEval/71",
+   "single": true,
+   "repair": true
+  },
+  {
+   "id": "HumanEval/72",
+   "single": true,
+   "repair": true
+  },
+  {
+   "id": "HumanEval/73",
+   "single": true,
+   "repair": true
+  },
+  {
+   "id": "HumanEval/74",
+   "single": true,
+   "repair": true
+  },
+  {
+   "id": "HumanEval/75",
+   "single": false,
+   "repair": false
+  },
+  {
+   "id": "HumanEval/76",
+   "single": true,
+   "repair": true
+  },
+  {
+   "id": "HumanEval/77",
+   "single": true,
+   "repair": true
+  },
+  {
+   "id": "HumanEval/78",
+   "single": true,
+   "repair": true
+  },
+  {
+   "id": "HumanEval/79",
+   "single": true,
+   "repair": true
+  },
+  {
+   "id": "HumanEval/80",
+   "single": true,
+   "repair": true
+  },
+  {
+   "id": "HumanEval/81",
+   "single": true,
+   "repair": true
+  },
+  {
+   "id": "HumanEval/82",
+   "single": true,
+   "repair": true
+  },
+  {
+   "id": "HumanEval/83",
+   "single": false,
+   "repair": false
+  },
+  {
+   "id": "HumanEval/84",
+   "single": true,
+   "repair": true
+  },
+  {
+   "id": "HumanEval/85",
+   "single": true,
+   "repair": true
+  },
+  {
+   "id": "HumanEval/86",
+   "single": true,
+   "repair": true
+  },
+  {
+   "id": "HumanEval/87",
+   "single": true,
+   "repair": true
+  },
+  {
+   "id": "HumanEval/88",
+   "single": true,
+   "repair": true
+  },
+  {
+   "id": "HumanEval/89",
+   "single": true,
+   "repair": true
+  },
+  {
+   "id": "HumanEval/90",
+   "single": true,
+   "repair": true
+  },
+  {
+   "id": "HumanEval/91",
+   "single": true,
+   "repair": true
+  },
+  {
+   "id": "HumanEval/92",
+   "single": true,
+   "repair": true
+  },
+  {
+   "id": "HumanEval/93",
+   "single": false,
+   "repair": false
+  },
+  {
+   "id": "HumanEval/94",
+   "single": true,
+   "repair": true
+  },
+  {
+   "id": "HumanEval/95",
+   "single": false,
+   "repair": false
+  },
+  {
+   "id": "HumanEval/96",
+   "single": true,
+   "repair": true
+  },
+  {
+   "id": "HumanEval/97",
+   "single": true,
+   "repair": true
+  },
+  {
+   "id": "HumanEval/98",
+   "single": true,
+   "repair": true
+  },
+  {
+   "id": "HumanEval/99",
+   "single": true,
+   "repair": true
+  },
+  {
+   "id": "HumanEval/100",
+   "single": true,
+   "repair": true
+  },
+  {
+   "id": "HumanEval/101",
+   "single": true,
+   "repair": true
+  },
+  {
+   "id": "HumanEval/102",
+   "single": true,
+   "repair": true
+  },
+  {
+   "id": "HumanEval/103",
+   "single": true,
+   "repair": true
+  },
+  {
+   "id": "HumanEval/104",
+   "single": true,
+   "repair": true
+  },
+  {
+   "id": "HumanEval/105",
+   "single": true,
+   "repair": true
+  },
+  {
+   "id": "HumanEval/106",
+   "single": true,
+   "repair": true
+  },
+  {
+   "id": "HumanEval/107",
+   "single": true,
+   "repair": true
+  },
+  {
+   "id": "HumanEval/108",
+   "single": true,
+   "repair": true
+  },
+  {
+   "id": "HumanEval/109",
+   "single": true,
+   "repair": true
+  },
+  {
+   "id": "HumanEval/110",
+   "single": true,
+   "repair": true
+  },
+  {
+   "id": "HumanEval/111",
+   "single": true,
+   "repair": true
+  },
+  {
+   "id": "HumanEval/112",
+   "single": true,
+   "repair": true
+  },
+  {
+   "id": "HumanEval/113",
+   "single": true,
+   "repair": true
+  },
+  {
+   "id": "HumanEval/114",
+   "single": true,
+   "repair": true
+  },
+  {
+   "id": "HumanEval/115",
+   "single": false,
+   "repair": false
+  },
+  {
+   "id": "HumanEval/116",
+   "single": true,
+   "repair": true
+  },
+  {
+   "id": "HumanEval/117",
+   "single": true,
+   "repair": true
+  },
+  {
+   "id": "HumanEval/118",
+   "single": true,
+   "repair": true
+  },
+  {
+   "id": "HumanEval/119",
+   "single": true,
+   "repair": true
+  },
+  {
+   "id": "HumanEval/120",
+   "single": false,
+   "repair": false
+  },
+  {
+   "id": "HumanEval/121",
+   "single": false,
+   "repair": false
+  },
+  {
+   "id": "HumanEval/122",
+   "single": true,
+   "repair": true
+  },
+  {
+   "id": "HumanEval/123",
+   "single": true,
+   "repair": true
+  },
+  {
+   "id": "HumanEval/124",
+   "single": true,
+   "repair": true
+  },
+  {
+   "id": "HumanEval/125",
+   "single": true,
+   "repair": true
+  },
+  {
+   "id": "HumanEval/126",
+   "single": true,
+   "repair": true
+  },
+  {
+   "id": "HumanEval/127",
+   "single": false,
+   "repair": false
+  },
+  {
+   "id": "HumanEval/128",
+   "single": true,
+   "repair": true
+  },
+  {
+   "id": "HumanEval/129",
+   "single": false,
+   "repair": false
+  },
+  {
+   "id": "HumanEval/130",
+   "single": false,
+   "repair": false
+  },
+  {
+   "id": "HumanEval/131",
+   "single": true,
+   "repair": true
+  },
+  {
+   "id": "HumanEval/132",
+   "single": false,
+   "repair": false
+  },
+  {
+   "id": "HumanEval/133",
+   "single": true,
+   "repair": true
+  },
+  {
+   "id": "HumanEval/134",
+   "single": false,
+   "repair": false
+  },
+  {
+   "id": "HumanEval/135",
+   "single": true,
+   "repair": true
+  },
+  {
+   "id": "HumanEval/136",
+   "single": true,
+   "repair": true
+  },
+  {
+   "id": "HumanEval/137",
+   "single": true,
+   "repair": true
+  },
+  {
+   "id": "HumanEval/138",
+   "single": true,
+   "repair": true
+  },
+  {
+   "id": "HumanEval/139",
+   "single": true,
+   "repair": true
+  },
+  {
+   "id": "HumanEval/140",
+   "single": true,
+   "repair": true
+  },
+  {
+   "id": "HumanEval/141",
+   "single": false,
+   "repair": false
+  },
+  {
+   "id": "HumanEval/142",
+   "single": true,
+   "repair": true
+  },
+  {
+   "id": "HumanEval/143",
+   "single": true,
+   "repair": true
+  },
+  {
+   "id": "HumanEval/144",
+   "single": true,
+   "repair": true
+  },
+  {
+   "id": "HumanEval/145",
+   "single": false,
+   "repair": false
+  },
+  {
+   "id": "HumanEval/146",
+   "single": true,
+   "repair": true
+  },
+  {
+   "id": "HumanEval/147",
+   "single": true,
+   "repair": true
+  },
+  {
+   "id": "HumanEval/148",
+   "single": true,
+   "repair": true
+  },
+  {
+   "id": "HumanEval/149",
+   "single": true,
+   "repair": true
+  },
+  {
+   "id": "HumanEval/150",
+   "single": true,
+   "repair": true
+  },
+  {
+   "id": "HumanEval/151",
+   "single": true,
+   "repair": true
+  },
+  {
+   "id": "HumanEval/152",
+   "single": true,
+   "repair": true
+  },
+  {
+   "id": "HumanEval/153",
+   "single": true,
+   "repair": true
+  },
+  {
+   "id": "HumanEval/154",
+   "single": true,
+   "repair": true
+  },
+  {
+   "id": "HumanEval/155",
+   "single": true,
+   "repair": true
+  },
+  {
+   "id": "HumanEval/156",
+   "single": true,
+   "repair": true
+  },
+  {
+   "id": "HumanEval/157",
+   "single": true,
+   "repair": true
+  },
+  {
+   "id": "HumanEval/158",
+   "single": true,
+   "repair": true
+  },
+  {
+   "id": "HumanEval/159",
+   "single": true,
+   "repair": true
+  },
+  {
+   "id": "HumanEval/160",
+   "single": true,
+   "repair": true
+  },
+  {
+   "id": "HumanEval/161",
+   "single": true,
+   "repair": true
+  },
+  {
+   "id": "HumanEval/162",
+   "single": true,
+   "repair": true
+  },
+  {
+   "id": "HumanEval/163",
+   "single": false,
+   "repair": false
+  }
+ ]
+}

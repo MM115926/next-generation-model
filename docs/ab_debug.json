@@ -1,0 +1,210 @@
+{
+ "resumen": {
+  "cond": "full",
+  "total": "1/9",
+  "por_lenguaje": {
+   "python": "0/1",
+   "rust": "0/2",
+   "csharp": "0/2",
+   "gdscript": "1/4"
+  },
+  "tokens": 4509,
+  "workers": 4,
+  "wall_s": 224
+ },
+ "filas": [
+  {
+   "lang": "python",
+   "task": "top_words",
+   "ok": false,
+   "state": "ok",
+   "fails": [
+    "top_words(\"b b a a c\", 3) -> obtenido [\"b\",\"a\",\"c\"], esperado [\"a\",\"b\",\"c\"]"
+   ],
+   "code": "import re\nfrom collections import Counter\n\ndef top_words(text: str, n: int) -> list[str]:\n    words = re.findall(r'\\b[a-z]+\\b', text.lower())\n    word_counts = Counter(words)\n    return [word for word, _ in word_counts.most_common(n)]\n",
+   "steps": 1,
+   "searches": 0,
+   "trace": [
+    "ok"
+   ],
+   "last_feedback": "",
+   "tokens": 67,
+   "gen_s": 3.2
+  },
+  {
+   "lang": "rust",
+   "task": "merge_intervals",
+   "ok": false,
+   "state": "compile_error",
+   "fails": [
+    "merge_intervals([[1, 3], [2, 6], [8, 10]]) -> obtenido (sin salida), esperado [[1,6],[8,10]]",
+    "merge_intervals([[1, 4], [4, 5]]) -> obtenido (sin salida), esperado [[1,5]]",
+    "merge_intervals([]) -> obtenido (sin salida), esperado []"
+   ],
+   "code": "fn merge_intervals(iv: Vec<Vec<i64>>) -> Vec<Vec<i64>> {\n    let mut intervals = iv.clone();\n    intervals.sort_by_key(|x| x[0]);\n\n    let mut merged = Vec::new();\n    for interval in intervals {\n        if let Some(last) = merged.last_mut() {\n            if interval[0] <= last[1] {\n                last[1] = last[1].max(interval[1]);\n            } else {\n                merged.push(interval);\n            }\n        } else {\n            merged.push(interval);\n        }\n    }\n\n    merged\n}\n",
+   "steps": 5,
+   "searches": 0,
+   "trace": [
+    "compile_error",
+    "compile_error",
+    "compile_error",
+    "compile_error",
+    "compile_error"
+   ],
+   "last_feedback": "No pasa (compile_error):\nmerge_intervals([[1, 3], [2, 6], [8, 10]]) -> obtenido (sin salida), esperado [[1,6],[8,10]]\nmerge_intervals([[1, 4], [4, 5]]) -> obtenido (sin salida), esperado [[1,5]]\n",
+   "tokens": 680,
+   "gen_s": 22.8
+  },
+  {
+   "lang": "rust",
+   "task": "top_words",
+   "ok": false,
+   "state": "compile_error",
+   "fails": [
+    "top_words(\"a b a c b a\", 2) -> obtenido (sin salida), esperado [\"a\",\"b\"]",
+    "top_words(\"Hola hola, mundo!\", 1) -> obtenido (sin salida), esperado [\"hola\"]",
+    "top_words(\"x y z\", 5) -> obtenido (sin salida), esperado [\"x\",\"y\",\"z\"]"
+   ],
+   "code": "use std::collections::HashMap;\n\nfn top_words(text: &str, n: i64) -> Vec<String> {\n    let mut word_counts = HashMap::new();\n    let words = text.to_lowercase().split(|c: char| !c.is_alphabetic());\n    for word in words {\n        if !word.is_empty() {\n            *word_counts.entry(word).or_insert(0) += 1;\n        }\n    }\n    let mut words_vec: Vec<_> = word_counts.into_iter().collect();\n    words_vec.sort_by(|a, b| b.1.cmp(&a.1).then_with(|| a.0.cmp(&b.0)));\n    words_vec.into_iter().map(|(word, _)| word).take(n as usize).map(String::from).collect()\n}\n",
+   "steps": 5,
+   "searches": 0,
+   "trace": [
+    "compile_error",
+    "compile_error",
+    "compile_error",
+    "compile_error",
+    "compile_error"
+   ],
+   "last_feedback": "No pasa (compile_error):\ntop_words(\"a b a c b a\", 2) -> obtenido (sin salida), esperado [\"a\",\"b\"]\ntop_words(\"Hola hola, mundo!\", 1) -> obtenido (sin salida), esperado [\"hola\"]\n",
+   "tokens": 1047,
+   "gen_s": 21.8
+  },
+  {
+   "lang": "csharp",
+   "task": "snap_to_grid",
+   "ok": false,
+   "state": "compile_error",
+   "fails": [
+    "snap_to_grid([13, 27], 10.0) -> obtenido (sin salida), esperado 10.000,30.000",
+    "snap_to_grid([4, 6], 8.0) -> obtenido (sin salida), esperado 8.000,8.000",
+    "snap_to_grid([0, 0], 16.0) -> obtenido (sin salida), esperado 0.000,0.000"
+   ],
+   "code": "using Godot;\n\npublic static class Solution\n{\n    public static Vector2 SnapToGrid(Vector2 v, float cell)\n    {\n        return new Vector2(\n            Mathf.Round(v.x / cell) * cell,\n            Mathf.Round(v.y / cell) * cell\n        );\n    }\n}\n",
+   "steps": 5,
+   "searches": 0,
+   "trace": [
+    "compile_error",
+    "compile_error",
+    "compile_error",
+    "compile_error",
+    "compile_error"
+   ],
+   "last_feedback": "No pasa (compile_error):\nsnap_to_grid([13, 27], 10.0) -> obtenido (sin salida), esperado 10.000,30.000\nsnap_to_grid([4, 6], 8.0) -> obtenido (sin salida), esperado 8.000,8.000\n\nTu código es idéntico al intento anterior; cambia el enfoque.\n",
+   "tokens": 334,
+   "gen_s": 14.7
+  },
+  {
+   "lang": "csharp",
+   "task": "top_words",
+   "ok": false,
+   "state": "ok",
+   "fails": [
+    "top_words(\"It's it's IT\", 2) -> obtenido [\"it\\u0027s\",\"it\"], esperado [\"it\",\"s\"]"
+   ],
+   "code": "using System;\nusing System.Collections.Generic;\nusing System.Linq;\n\npublic static class Solution\n{\n    public static List<string> TopWords(string text, int n)\n    {\n        // Convert text to lowercase and split into words\n        var words = text.ToLower().Split(new char[] { ' ', ',', '.', '!', '?' }, StringSplitOptions.RemoveEmptyEntries);\n\n        // Group words and count their occurrences\n        var wordCounts = words.GroupBy(word => word)\n                               .ToDictionary(group => group.Key, group => group.Count());\n\n        // Sort words by frequency (descending) and then alphabetically\n        var sortedWords = wordCounts.OrderByDescending(pair => pair.Value)\n                                     .ThenBy(pair => pair.Key)\n                                     .Select(pair => pair.Key)\n                                     .Take(n)\n                                     .ToList();\n\n        return sortedWords;\n    }\n}\n",
+   "steps": 1,
+   "searches": 0,
+   "trace": [
+    "ok"
+   ],
+   "last_feedback": "",
+   "tokens": 170,
+   "gen_s": 4.7
+  },
+  {
+   "lang": "gdscript",
+   "task": "balanced",
+   "ok": true,
+   "state": "ok",
+   "fails": [],
+   "code": "extends RefCounted\n\nstatic func balanced(s: String) -> bool:\n    var stack = []\n    var mapping = {\n        ')' : '(',\n        ']' : '[',\n        '}' : '{'\n    }\n    \n    for char in s:\n        if char in mapping.values():\n            stack.append(char)\n        elif char in mapping.keys():\n            if stack.is_empty() or stack[-1] != mapping[char]:\n                return false\n            stack.pop_back()\n    \n    return stack.is_empty()\n",
+   "steps": 3,
+   "searches": 0,
+   "trace": [
+    "compile_error",
+    "compile_error",
+    "ok"
+   ],
+   "last_feedback": "No pasa (compile_error):\nbalanced(\"([]){}\") -> obtenido (sin salida), esperado true\nbalanced(\"(]\") -> obtenido (sin salida), esperado false\n\nTu código es idéntico al intento anterior; cambia el enfoque.\n",
+   "tokens": 494,
+   "gen_s": 12.5
+  },
+  {
+   "lang": "gdscript",
+   "task": "gcd_list",
+   "ok": false,
+   "state": "compile_error",
+   "fails": [
+    "gcd_list([12, 18]) -> obtenido (sin salida), esperado 6",
+    "gcd_list([7]) -> obtenido (sin salida), esperado 7",
+    "gcd_list([]) -> obtenido (sin salida), esperado 0"
+   ],
+   "code": "extends RefCounted\n\nstatic func gcd_list(nums: Array) -> int:\n    if nums.is_empty():\n        return 0\n    \n    func gcd(a: int, b: int) -> int:\n        while b != 0:\n            var temp = b\n            b = a % b\n            a = temp\n        return a\n    \n    var result = nums[0]\n    for num in nums:\n        result = gcd(result, num)\n    \n    return result\n",
+   "steps": 5,
+   "searches": 0,
+   "trace": [
+    "compile_error",
+    "compile_error",
+    "compile_error",
+    "compile_error",
+    "compile_error"
+   ],
+   "last_feedback": "No pasa (compile_error):\ngcd_list([12, 18]) -> obtenido (sin salida), esperado 6\ngcd_list([7]) -> obtenido (sin salida), esperado 7\n",
+   "tokens": 533,
+   "gen_s": 13.9
+  },
+  {
+   "lang": "gdscript",
+   "task": "is_palindrome",
+   "ok": false,
+   "state": "ok",
+   "fails": [
+    "is_palindrome(\"A man, a plan, a canal: Panama\") -> obtenido false, esperado true"
+   ],
+   "code": "extends RefCounted\n\nstatic func is_palindrome(s: String) -> bool:\n    var cleaned = s.to_lower().reverse()\n    cleaned = cleaned.replace(\" \", \"\").replace(\".\", \"\").replace(\",\", \"\").replace(\"!\", \"\").replace(\"?\", \"\")\n    return cleaned == cleaned.reverse()\n",
+   "steps": 2,
+   "searches": 0,
+   "trace": [
+    "compile_error",
+    "ok"
+   ],
+   "last_feedback": "No pasa (compile_error):\nis_palindrome(\"Anita lava la tina\") -> obtenido (sin salida), esperado true\nis_palindrome(\"hola\") -> obtenido (sin salida), esperado false\n\nPistas de la documentación oficial:\n`String` no tiene `reversed`. Miembros reales parecidos: reverse, erase, remove_chars, remove_char, replace_chars, repeat. Firmas: String.reverse; String.erase; String.remove_chars\n",
+   "tokens": 126,
+   "gen_s": 8.6
+  },
+  {
+   "lang": "gdscript",
+   "task": "top_words",
+   "ok": false,
+   "state": "compile_error",
+   "fails": [
+    "top_words(\"a b a c b a\", 2) -> obtenido (sin salida), esperado [\"a\",\"b\"]",
+    "top_words(\"Hola hola, mundo!\", 1) -> obtenido (sin salida), esperado [\"hola\"]",
+    "top_words(\"x y z\", 5) -> obtenido (sin salida), esperado [\"x\",\"y\",\"z\"]"
+   ],
+   "code": "extends RefCounted\n\nstatic func top_words(text: String, n: int) -> Array:\n    var word_count = {}\n    var words = text.split(\" \")\n    \n    for word in words:\n        word = word.lower()\n        if word.isalnum():\n            word_count[word] = word_count.get(word, 0) + 1\n    \n    var sorted_words = word_count.keys().sort_custom(func(a, b):\n        var count_a = word_count[a]\n        var count_b = word_count[b]\n        if count_a == count_b:\n            return a.locale_compare(b)\n        return count_b - count_a\n    )\n    \n    return sorted_words[0:n]\n",
+   "steps": 5,
+   "searches": 0,
+   "trace": [
+    "compile_error",
+    "compile_error",
+    "compile_error",
+    "compile_error",
+    "compile_error"
+   ],
+   "last_feedback": "No pasa (compile_error):\ntop_words(\"a b a c b a\", 2) -> obtenido (sin salida), esperado [\"a\",\"b\"]\ntop_words(\"Hola hola, mundo!\", 1) -> obtenido (sin salida), esperado [\"hola\"]\n",
+   "tokens": 1058,
+   "gen_s": 17.5
+  }
+ ]
+}

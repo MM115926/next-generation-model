@@ -1,0 +1,1860 @@
+[
+ {
+  "config": "base24",
+  "tok_s": [
+   44.6,
+   51.5,
+   52.6
+  ],
+  "tok_s_media": 49.6,
+  "prefill_tok_s": 142,
+  "cpu_pct_media": 92,
+  "cpu_pct_max": 100,
+  "gpu_util_pct": 21,
+  "gpu_W": 55,
+  "vram_mb": 10896,
+  "gpu_MHz": 2414,
+  "aceptacion": null,
+  "args": "-ngl 99 --n-cpu-moe 24 -c 8192 -np 1 --port 8089 --no-webui"
+ },
+ {
+  "config": "t4",
+  "tok_s": [
+   45.7,
+   40.7,
+   37.8
+  ],
+  "tok_s_media": 41.4,
+  "prefill_tok_s": 95,
+  "cpu_pct_media": 34,
+  "cpu_pct_max": 62,
+  "gpu_util_pct": 15,
+  "gpu_W": 55,
+  "vram_mb": 10981,
+  "gpu_MHz": 2560,
+  "aceptacion": null,
+  "args": "-ngl 99 --n-cpu-moe 24 -c 8192 -np 1 --port 8089 --no-webui -t 4"
+ },
+ {
+  "config": "t6",
+  "tok_s": [
+   49.7,
+   54.0,
+   53.7
+  ],
+  "tok_s_media": 52.5,
+  "prefill_tok_s": 127,
+  "cpu_pct_media": 33,
+  "cpu_pct_max": 45,
+  "gpu_util_pct": 22,
+  "gpu_W": 61,
+  "vram_mb": 11002,
+  "gpu_MHz": 2663,
+  "aceptacion": null,
+  "args": "-ngl 99 --n-cpu-moe 24 -c 8192 -np 1 --port 8089 --no-webui -t 6"
+ },
+ {
+  "config": "t8",
+  "tok_s": [
+   53.4,
+   57.8,
+   59.4
+  ],
+  "tok_s_media": 56.9,
+  "prefill_tok_s": 140,
+  "cpu_pct_media": 40,
+  "cpu_pct_max": 47,
+  "gpu_util_pct": 22,
+  "gpu_W": 63,
+  "vram_mb": 11002,
+  "gpu_MHz": 2643,
+  "aceptacion": null,
+  "args": "-ngl 99 --n-cpu-moe 24 -c 8192 -np 1 --port 8089 --no-webui -t 8"
+ },
+ {
+  "config": "t10",
+  "tok_s": [
+   56.1,
+   60.9,
+   61.8
+  ],
+  "tok_s_media": 59.6,
+  "prefill_tok_s": 152,
+  "cpu_pct_media": 46,
+  "cpu_pct_max": 51,
+  "gpu_util_pct": 21,
+  "gpu_W": 62,
+  "vram_mb": 11002,
+  "gpu_MHz": 2615,
+  "aceptacion": null,
+  "args": "-ngl 99 --n-cpu-moe 24 -c 8192 -np 1 --port 8089 --no-webui -t 10"
+ },
+ {
+  "config": "t12",
+  "tok_s": [
+   56.3,
+   62.5,
+   63.3
+  ],
+  "tok_s_media": 60.7,
+  "prefill_tok_s": 160,
+  "cpu_pct_media": 54,
+  "cpu_pct_max": 61,
+  "gpu_util_pct": 22,
+  "gpu_W": 62,
+  "vram_mb": 11002,
+  "gpu_MHz": 2567,
+  "aceptacion": null,
+  "args": "-ngl 99 --n-cpu-moe 24 -c 8192 -np 1 --port 8089 --no-webui -t 12"
+ },
+ {
+  "config": "t16",
+  "tok_s": [
+   57.0,
+   62.2,
+   64.2
+  ],
+  "tok_s_media": 61.1,
+  "prefill_tok_s": 166,
+  "cpu_pct_media": 71,
+  "cpu_pct_max": 78,
+  "gpu_util_pct": 21,
+  "gpu_W": 62,
+  "vram_mb": 11002,
+  "gpu_MHz": 2590,
+  "aceptacion": null,
+  "args": "-ngl 99 --n-cpu-moe 24 -c 8192 -np 1 --port 8089 --no-webui -t 16"
+ },
+ {
+  "config": "t20",
+  "tok_s": [
+   57.0,
+   62.2,
+   63.4
+  ],
+  "tok_s_media": 60.9,
+  "prefill_tok_s": 175,
+  "cpu_pct_media": 85,
+  "cpu_pct_max": 95,
+  "gpu_util_pct": 22,
+  "gpu_W": 68,
+  "vram_mb": 11002,
+  "gpu_MHz": 2585,
+  "aceptacion": null,
+  "args": "-ngl 99 --n-cpu-moe 24 -c 8192 -np 1 --port 8089 --no-webui -t 20"
+ },
+ {
+  "config": "P8-mask",
+  "tok_s": [
+   45.5,
+   49.2,
+   49.8
+  ],
+  "tok_s_media": 48.2,
+  "prefill_tok_s": 122,
+  "cpu_pct_media": 40,
+  "cpu_pct_max": 45,
+  "gpu_util_pct": 20,
+  "gpu_W": 59,
+  "vram_mb": 11002,
+  "gpu_MHz": 2622,
+  "aceptacion": null,
+  "args": "-ngl 99 --n-cpu-moe 24 -c 8192 -np 1 --port 8089 --no-webui -t 8 -C 0xFF --cpu-strict 1"
+ },
+ {
+  "config": "P8-mask-prio",
+  "tok_s": [
+   46.5,
+   40.7,
+   48.4
+  ],
+  "tok_s_media": 45.2,
+  "prefill_tok_s": 123,
+  "cpu_pct_media": 41,
+  "cpu_pct_max": 45,
+  "gpu_util_pct": 19,
+  "gpu_W": 57,
+  "vram_mb": 11002,
+  "gpu_MHz": 2600,
+  "aceptacion": null,
+  "args": "-ngl 99 --n-cpu-moe 24 -c 8192 -np 1 --port 8089 --no-webui -t 8 -C 0xFF --cpu-strict 1 --prio 2"
+ },
+ {
+  "config": "t8-poll100",
+  "tok_s": [
+   54.5,
+   57.0,
+   59.8
+  ],
+  "tok_s_media": 57.1,
+  "prefill_tok_s": 141,
+  "cpu_pct_media": 41,
+  "cpu_pct_max": 45,
+  "gpu_util_pct": 22,
+  "gpu_W": 64,
+  "vram_mb": 11002,
+  "gpu_MHz": 2626,
+  "aceptacion": null,
+  "args": "-ngl 99 --n-cpu-moe 24 -c 8192 -np 1 --port 8089 --no-webui -t 8 --poll 100"
+ },
+ {
+  "config": "t8-poll0",
+  "tok_s": [
+   54.0,
+   56.1,
+   57.2
+  ],
+  "tok_s_media": 55.8,
+  "prefill_tok_s": 142,
+  "cpu_pct_media": 40,
+  "cpu_pct_max": 48,
+  "gpu_util_pct": 22,
+  "gpu_W": 63,
+  "vram_mb": 11002,
+  "gpu_MHz": 2656,
+  "aceptacion": null,
+  "args": "-ngl 99 --n-cpu-moe 24 -c 8192 -np 1 --port 8089 --no-webui -t 8 --poll 0"
+ },
+ {
+  "config": "t8-prio2",
+  "tok_s": [
+   53.9,
+   57.7,
+   58.9
+  ],
+  "tok_s_media": 56.8,
+  "prefill_tok_s": 142,
+  "cpu_pct_media": 40,
+  "cpu_pct_max": 46,
+  "gpu_util_pct": 21,
+  "gpu_W": 63,
+  "vram_mb": 11002,
+  "gpu_MHz": 2635,
+  "aceptacion": null,
+  "args": "-ngl 99 --n-cpu-moe 24 -c 8192 -np 1 --port 8089 --no-webui -t 8 --prio 2"
+ },
+ {
+  "config": "t8-nommap",
+  "error": "RuntimeError('llama-server terminó antes de estar listo')"
+ },
+ {
+  "config": "cache6000-n48",
+  "tok_s": [
+   49.3,
+   53.7,
+   54.7
+  ],
+  "tok_s_media": 52.6,
+  "prefill_tok_s": 75,
+  "cpu_pct_media": 13,
+  "cpu_pct_max": 19,
+  "gpu_util_pct": 53,
+  "gpu_W": 69,
+  "vram_mb": 8283,
+  "gpu_MHz": 2581,
+  "aceptacion": null,
+  "args": "-ngl 99 --n-cpu-moe 48 -c 8192 -np 1 --port 8089 --no-webui --moe-cache-mib 6000 -fa on -ctk q8_0 -ctv q8_0"
+ },
+ {
+  "config": "cache4000-n36",
+  "tok_s": [
+   66.6,
+   68.5,
+   67.7
+  ],
+  "tok_s_media": 67.6,
+  "prefill_tok_s": 108,
+  "cpu_pct_media": 16,
+  "cpu_pct_max": 23,
+  "gpu_util_pct": 61,
+  "gpu_W": 77,
+  "vram_mb": 10563,
+  "gpu_MHz": 2587,
+  "aceptacion": null,
+  "args": "-ngl 99 --n-cpu-moe 36 -c 8192 -np 1 --port 8089 --no-webui --moe-cache-mib 4000 -fa on -ctk q8_0 -ctv q8_0"
+ },
+ {
+  "config": "cache2000-n30",
+  "tok_s": [
+   70.0,
+   67.0,
+   69.8
+  ],
+  "tok_s_media": 69.0,
+  "prefill_tok_s": 156,
+  "cpu_pct_media": 16,
+  "cpu_pct_max": 23,
+  "gpu_util_pct": 75,
+  "gpu_W": 80,
+  "vram_mb": 10607,
+  "gpu_MHz": 2616,
+  "aceptacion": null,
+  "args": "-ngl 99 --n-cpu-moe 30 -c 8192 -np 1 --port 8089 --no-webui --moe-cache-mib 2000 -fa on -ctk q8_0 -ctv q8_0"
+ },
+ {
+  "config": "cache500-n24",
+  "tok_s": [
+   43.7,
+   43.6,
+   43.4
+  ],
+  "tok_s_media": 43.6,
+  "prefill_tok_s": 146,
+  "cpu_pct_media": 20,
+  "cpu_pct_max": 61,
+  "gpu_util_pct": 57,
+  "gpu_W": 72,
+  "vram_mb": 11141,
+  "gpu_MHz": 2570,
+  "aceptacion": null,
+  "args": "-ngl 99 --n-cpu-moe 24 -c 8192 -np 1 --port 8089 --no-webui --moe-cache-mib 500 -fa on -ctk q8_0 -ctv q8_0"
+ },
+ {
+  "config": "cache4000-n36-share5",
+  "tok_s": [
+   59.9,
+   64.6,
+   62.2
+  ],
+  "tok_s_media": 62.2,
+  "prefill_tok_s": 148,
+  "cpu_pct_media": 94,
+  "cpu_pct_max": 100,
+  "gpu_util_pct": 47,
+  "gpu_W": 75,
+  "vram_mb": 10569,
+  "gpu_MHz": 2564,
+  "aceptacion": null,
+  "args": "-ngl 99 --n-cpu-moe 36 -c 8192 -np 1 --port 8089 --no-webui --moe-cache-mib 4000 --moe-cache-cpu-share 0.5 -fa on -ctk q8_0 -ctv q8_0"
+ },
+ {
+  "config": "cache4000-n36-share1",
+  "tok_s": [
+   48.2,
+   51.5,
+   52.6
+  ],
+  "tok_s_media": 50.8,
+  "prefill_tok_s": 217,
+  "cpu_pct_media": 95,
+  "cpu_pct_max": 100,
+  "gpu_util_pct": 27,
+  "gpu_W": 68,
+  "vram_mb": 10569,
+  "gpu_MHz": 2645,
+  "aceptacion": null,
+  "args": "-ngl 99 --n-cpu-moe 36 -c 8192 -np 1 --port 8089 --no-webui --moe-cache-mib 4000 --moe-cache-cpu-share 1 -fa on -ctk q8_0 -ctv q8_0"
+ },
+ {
+  "config": "draft05-n8",
+  "tok_s": [
+   51.3,
+   55.0,
+   54.4
+  ],
+  "tok_s_media": 53.6,
+  "prefill_tok_s": 153,
+  "cpu_pct_media": 93,
+  "cpu_pct_max": 100,
+  "gpu_util_pct": 20,
+  "gpu_W": 61,
+  "vram_mb": 10675,
+  "gpu_MHz": 2567,
+  "aceptacion": null,
+  "args": "-ngl 99 --n-cpu-moe 25 -c 8192 -np 1 --port 8089 --no-webui -md -ngld 99 --spec-type draft-simple --spec-draft-n-min 1 --spec-draft-p-min 0.5 --spec-draft-n-max 8"
+ },
+ {
+  "config": "draft05-n16",
+  "tok_s": [
+   52.4,
+   56.0,
+   54.8
+  ],
+  "tok_s_media": 54.4,
+  "prefill_tok_s": 163,
+  "cpu_pct_media": 90,
+  "cpu_pct_max": 100,
+  "gpu_util_pct": 19,
+  "gpu_W": 63,
+  "vram_mb": 10675,
+  "gpu_MHz": 2602,
+  "aceptacion": null,
+  "args": "-ngl 99 --n-cpu-moe 25 -c 8192 -np 1 --port 8089 --no-webui -md -ngld 99 --spec-type draft-simple --spec-draft-n-min 1 --spec-draft-p-min 0.5 --spec-draft-n-max 16"
+ },
+ {
+  "config": "ngram-mod",
+  "tok_s": [
+   53.2,
+   57.0,
+   58.1
+  ],
+  "tok_s_media": 56.1,
+  "prefill_tok_s": 167,
+  "cpu_pct_media": 92,
+  "cpu_pct_max": 100,
+  "gpu_util_pct": 22,
+  "gpu_W": 64,
+  "vram_mb": 10999,
+  "gpu_MHz": 2610,
+  "aceptacion": 0.07,
+  "args": "-ngl 99 --n-cpu-moe 24 -c 8192 -np 1 --port 8089 --no-webui --spec-type ngram-mod"
+ },
+ {
+  "config": "ngram-map-k",
+  "tok_s": [
+   53.0,
+   59.3,
+   52.1
+  ],
+  "tok_s_media": 54.8,
+  "prefill_tok_s": 169,
+  "cpu_pct_media": 90,
+  "cpu_pct_max": 100,
+  "gpu_util_pct": 22,
+  "gpu_W": 63,
+  "vram_mb": 10999,
+  "gpu_MHz": 2584,
+  "aceptacion": 0.22,
+  "args": "-ngl 99 --n-cpu-moe 24 -c 8192 -np 1 --port 8089 --no-webui --spec-type ngram-map-k"
+ },
+ {
+  "config": "ngram-simple",
+  "tok_s": [
+   53.3,
+   57.3,
+   54.2
+  ],
+  "tok_s_media": 54.9,
+  "prefill_tok_s": 173,
+  "cpu_pct_media": 91,
+  "cpu_pct_max": 100,
+  "gpu_util_pct": 19,
+  "gpu_W": 59,
+  "vram_mb": 10999,
+  "gpu_MHz": 2552,
+  "aceptacion": 0.17,
+  "args": "-ngl 99 --n-cpu-moe 24 -c 8192 -np 1 --port 8089 --no-webui --spec-type ngram-simple"
+ },
+ {
+  "config": "n24-kv8",
+  "tok_s": [
+   53.8,
+   58.2,
+   55.4
+  ],
+  "tok_s_media": 55.8,
+  "prefill_tok_s": 168,
+  "cpu_pct_media": 94,
+  "cpu_pct_max": 100,
+  "gpu_util_pct": 20,
+  "gpu_W": 63,
+  "vram_mb": 10643,
+  "gpu_MHz": 2622,
+  "aceptacion": null,
+  "args": "-ngl 99 --n-cpu-moe 24 -c 8192 -np 1 --port 8089 --no-webui -fa on -ctk q8_0 -ctv q8_0"
+ },
+ {
+  "config": "n23-kv8",
+  "tok_s": [
+   54.7,
+   59.9,
+   57.4
+  ],
+  "tok_s_media": 57.3,
+  "prefill_tok_s": 174,
+  "cpu_pct_media": 94,
+  "cpu_pct_max": 100,
+  "gpu_util_pct": 22,
+  "gpu_W": 64,
+  "vram_mb": 11015,
+  "gpu_MHz": 2614,
+  "aceptacion": null,
+  "args": "-ngl 99 --n-cpu-moe 23 -c 8192 -np 1 --port 8089 --no-webui -fa on -ctk q8_0 -ctv q8_0"
+ },
+ {
+  "config": "n22-kv8",
+  "tok_s": [
+   57.1,
+   58.9,
+   57.1
+  ],
+  "tok_s_media": 57.7,
+  "prefill_tok_s": 166,
+  "cpu_pct_media": 89,
+  "cpu_pct_max": 100,
+  "gpu_util_pct": 21,
+  "gpu_W": 66,
+  "vram_mb": 11339,
+  "gpu_MHz": 2547,
+  "aceptacion": null,
+  "args": "-ngl 99 --n-cpu-moe 22 -c 8192 -np 1 --port 8089 --no-webui -fa on -ctk q8_0 -ctv q8_0"
+ },
+ {
+  "config": "n21-kv8",
+  "tok_s": [
+   58.6,
+   63.5,
+   63.1
+  ],
+  "tok_s_media": 61.7,
+  "prefill_tok_s": 182,
+  "cpu_pct_media": 91,
+  "cpu_pct_max": 100,
+  "gpu_util_pct": 24,
+  "gpu_W": 67,
+  "vram_mb": 11662,
+  "gpu_MHz": 2613,
+  "aceptacion": null,
+  "args": "-ngl 99 --n-cpu-moe 21 -c 8192 -np 1 --port 8089 --no-webui -fa on -ctk q8_0 -ctv q8_0"
+ },
+ {
+  "config": "n20-kv8",
+  "tok_s": [
+   59.7,
+   58.0,
+   64.8
+  ],
+  "tok_s_media": 60.9,
+  "prefill_tok_s": 182,
+  "cpu_pct_media": 94,
+  "cpu_pct_max": 100,
+  "gpu_util_pct": 27,
+  "gpu_W": 66,
+  "vram_mb": 11775,
+  "gpu_MHz": 2569,
+  "aceptacion": null,
+  "args": "-ngl 99 --n-cpu-moe 20 -c 8192 -np 1 --port 8089 --no-webui -fa on -ctk q8_0 -ctv q8_0"
+ },
+ {
+  "config": "ub1024",
+  "tok_s": [
+   52.2,
+   57.6,
+   59.0
+  ],
+  "tok_s_media": 56.3,
+  "prefill_tok_s": 169,
+  "cpu_pct_media": 90,
+  "cpu_pct_max": 100,
+  "gpu_util_pct": 20,
+  "gpu_W": 63,
+  "vram_mb": 10984,
+  "gpu_MHz": 2545,
+  "aceptacion": null,
+  "args": "-ngl 99 --n-cpu-moe 24 -c 8192 -np 1 --port 8089 --no-webui -ub 1024 -b 2048"
+ },
+ {
+  "config": "ub256",
+  "tok_s": [
+   53.2,
+   57.5,
+   58.8
+  ],
+  "tok_s_media": 56.5,
+  "prefill_tok_s": 172,
+  "cpu_pct_media": 92,
+  "cpu_pct_max": 100,
+  "gpu_util_pct": 21,
+  "gpu_W": 61,
+  "vram_mb": 10876,
+  "gpu_MHz": 2582,
+  "aceptacion": null,
+  "args": "-ngl 99 --n-cpu-moe 24 -c 8192 -np 1 --port 8089 --no-webui -ub 256"
+ },
+ {
+  "config": "fa-on",
+  "tok_s": [
+   53.0,
+   57.2,
+   54.8
+  ],
+  "tok_s_media": 55.0,
+  "prefill_tok_s": 171,
+  "cpu_pct_media": 91,
+  "cpu_pct_max": 100,
+  "gpu_util_pct": 21,
+  "gpu_W": 62,
+  "vram_mb": 10912,
+  "gpu_MHz": 2612,
+  "aceptacion": null,
+  "args": "-ngl 99 --n-cpu-moe 24 -c 8192 -np 1 --port 8089 --no-webui -fa on"
+ },
+ {
+  "config": "fa-off",
+  "tok_s": [
+   51.3,
+   51.0,
+   56.1
+  ],
+  "tok_s_media": 52.8,
+  "prefill_tok_s": 157,
+  "cpu_pct_media": 91,
+  "cpu_pct_max": 100,
+  "gpu_util_pct": 23,
+  "gpu_W": 65,
+  "vram_mb": 11264,
+  "gpu_MHz": 2609,
+  "aceptacion": null,
+  "args": "-ngl 99 --n-cpu-moe 24 -c 8192 -np 1 --port 8089 --no-webui -fa off"
+ },
+ {
+  "config": "c2000-n30-t8",
+  "tok_s": [
+   54.7,
+   55.8,
+   59.9
+  ],
+  "tok_s_media": 56.8,
+  "prefill_tok_s": 109,
+  "cpu_pct_media": 15,
+  "cpu_pct_max": 24,
+  "gpu_util_pct": 63,
+  "gpu_W": 73,
+  "vram_mb": 10520,
+  "gpu_MHz": 2625,
+  "aceptacion": null,
+  "args": "-ngl 99 --n-cpu-moe 30 -c 8192 -np 1 --port 8089 --no-webui --moe-cache-mib 2000 -t 8 -fa on -ctk q8_0 -ctv q8_0"
+ },
+ {
+  "config": "c2000-n30-t12",
+  "tok_s": [
+   56.6,
+   55.6,
+   58.4
+  ],
+  "tok_s_media": 56.9,
+  "prefill_tok_s": 108,
+  "cpu_pct_media": 13,
+  "cpu_pct_max": 18,
+  "gpu_util_pct": 64,
+  "gpu_W": 76,
+  "vram_mb": 10520,
+  "gpu_MHz": 2633,
+  "aceptacion": null,
+  "args": "-ngl 99 --n-cpu-moe 30 -c 8192 -np 1 --port 8089 --no-webui --moe-cache-mib 2000 -t 12 -fa on -ctk q8_0 -ctv q8_0"
+ },
+ {
+  "config": "c3000-n28-t8",
+  "tok_s": [
+   65.4,
+   74.3,
+   71.8
+  ],
+  "tok_s_media": 70.5,
+  "prefill_tok_s": 110,
+  "cpu_pct_media": 15,
+  "cpu_pct_max": 19,
+  "gpu_util_pct": 58,
+  "gpu_W": 76,
+  "vram_mb": 11886,
+  "gpu_MHz": 2595,
+  "aceptacion": null,
+  "args": "-ngl 99 --n-cpu-moe 28 -c 8192 -np 1 --port 8089 --no-webui --moe-cache-mib 3000 -t 8 -fa on -ctk q8_0 -ctv q8_0"
+ },
+ {
+  "config": "c3500-n26-t8",
+  "tok_s": [
+   8.8,
+   9.2,
+   9.3
+  ],
+  "tok_s_media": 9.1,
+  "prefill_tok_s": 61,
+  "cpu_pct_media": 14,
+  "cpu_pct_max": 23,
+  "gpu_util_pct": 92,
+  "gpu_W": 62,
+  "vram_mb": 11833,
+  "gpu_MHz": 2738,
+  "aceptacion": null,
+  "args": "-ngl 99 --n-cpu-moe 26 -c 8192 -np 1 --port 8089 --no-webui --moe-cache-mib 3500 -t 8 -fa on -ctk q8_0 -ctv q8_0"
+ },
+ {
+  "config": "c2000-n32-t8",
+  "tok_s": [
+   52.9,
+   55.1,
+   56.6
+  ],
+  "tok_s_media": 54.9,
+  "prefill_tok_s": 100,
+  "cpu_pct_media": 13,
+  "cpu_pct_max": 17,
+  "gpu_util_pct": 58,
+  "gpu_W": 73,
+  "vram_mb": 9647,
+  "gpu_MHz": 2607,
+  "aceptacion": null,
+  "args": "-ngl 99 --n-cpu-moe 32 -c 8192 -np 1 --port 8089 --no-webui --moe-cache-mib 2000 -t 8 -fa on -ctk q8_0 -ctv q8_0"
+ },
+ {
+  "config": "c3000-n30-t8",
+  "tok_s": [
+   65.5,
+   69.8,
+   69.6
+  ],
+  "tok_s_media": 68.3,
+  "prefill_tok_s": 112,
+  "cpu_pct_media": 14,
+  "cpu_pct_max": 25,
+  "gpu_util_pct": 65,
+  "gpu_W": 78,
+  "vram_mb": 11295,
+  "gpu_MHz": 2606,
+  "aceptacion": null,
+  "args": "-ngl 99 --n-cpu-moe 30 -c 8192 -np 1 --port 8089 --no-webui --moe-cache-mib 3000 -t 8 -fa on -ctk q8_0 -ctv q8_0"
+ },
+ {
+  "config": "c2500-n34-t8",
+  "tok_s": [
+   54.6,
+   56.6,
+   60.8
+  ],
+  "tok_s_media": 57.4,
+  "prefill_tok_s": 98,
+  "cpu_pct_media": 14,
+  "cpu_pct_max": 19,
+  "gpu_util_pct": 57,
+  "gpu_W": 75,
+  "vram_mb": 9449,
+  "gpu_MHz": 2628,
+  "aceptacion": null,
+  "args": "-ngl 99 --n-cpu-moe 34 -c 8192 -np 1 --port 8089 --no-webui --moe-cache-mib 2500 -t 8 -fa on -ctk q8_0 -ctv q8_0"
+ },
+ {
+  "config": "c4000-n36-t8",
+  "tok_s": [
+   78.6,
+   78.9,
+   76.5
+  ],
+  "tok_s_media": 78.0,
+  "prefill_tok_s": 136,
+  "cpu_pct_media": 12,
+  "cpu_pct_max": 17,
+  "gpu_util_pct": 70,
+  "gpu_W": 85,
+  "vram_mb": 10251,
+  "gpu_MHz": 2648,
+  "aceptacion": null,
+  "args": "-ngl 99 --n-cpu-moe 36 -c 8192 -np 1 --port 8089 --no-webui --moe-cache-mib 4000 -t 8 -fa on -ctk q8_0 -ctv q8_0"
+ },
+ {
+  "config": "c2000-n30-t8-mlock",
+  "tok_s": [
+   11.1,
+   10.6,
+   11.5
+  ],
+  "tok_s_media": 11.1,
+  "prefill_tok_s": 19,
+  "cpu_pct_media": 13,
+  "cpu_pct_max": 21,
+  "gpu_util_pct": 24,
+  "gpu_W": 39,
+  "vram_mb": 10295,
+  "gpu_MHz": 2139,
+  "aceptacion": null,
+  "args": "-ngl 99 --n-cpu-moe 30 -c 8192 -np 1 --port 8089 --no-webui --moe-cache-mib 2000 -t 8 -lm mmap+mlock -fa on -ctk q8_0 -ctv q8_0"
+ },
+ {
+  "config": "c2000-n30-t8-nommap",
+  "tok_s": [
+   76.2,
+   76.7,
+   76.3
+  ],
+  "tok_s_media": 76.4,
+  "prefill_tok_s": 175,
+  "cpu_pct_media": 14,
+  "cpu_pct_max": 22,
+  "gpu_util_pct": 77,
+  "gpu_W": 88,
+  "vram_mb": 10295,
+  "gpu_MHz": 2676,
+  "aceptacion": null,
+  "args": "-ngl 99 --n-cpu-moe 30 -c 8192 -np 1 --port 8089 --no-webui --moe-cache-mib 2000 -t 8 -lm none -fa on -ctk q8_0 -ctv q8_0"
+ },
+ {
+  "config": "c2000-n30-t8-ub1024",
+  "tok_s": [
+   54.0,
+   57.1,
+   58.1
+  ],
+  "tok_s_media": 56.4,
+  "prefill_tok_s": 107,
+  "cpu_pct_media": 19,
+  "cpu_pct_max": 25,
+  "gpu_util_pct": 61,
+  "gpu_W": 75,
+  "vram_mb": 10367,
+  "gpu_MHz": 2614,
+  "aceptacion": null,
+  "args": "-ngl 99 --n-cpu-moe 30 -c 8192 -np 1 --port 8089 --no-webui --moe-cache-mib 2000 -t 8 -ub 1024 -fa on -ctk q8_0 -ctv q8_0"
+ },
+ {
+  "config": "c2000-n30-t8-ctx16k",
+  "tok_s": [
+   70.4,
+   70.4,
+   73.6
+  ],
+  "tok_s_media": 71.5,
+  "prefill_tok_s": 155,
+  "cpu_pct_media": 14,
+  "cpu_pct_max": 19,
+  "gpu_util_pct": 81,
+  "gpu_W": 84,
+  "vram_mb": 10711,
+  "gpu_MHz": 2660,
+  "aceptacion": null,
+  "args": "-ngl 99 --n-cpu-moe 30 -c 16384 -np 1 --port 8089 --no-webui --moe-cache-mib 2000 -t 8 -fa on -ctk q8_0 -ctv q8_0"
+ },
+ {
+  "config": "d5000-n36-t8",
+  "tok_s": [
+   91.6,
+   92.2,
+   94.0
+  ],
+  "tok_s_media": 92.6,
+  "prefill_tok_s": 175,
+  "cpu_pct_media": 13,
+  "cpu_pct_max": 16,
+  "gpu_util_pct": 71,
+  "gpu_W": 92,
+  "vram_mb": 11253,
+  "gpu_MHz": 2671,
+  "aceptacion": null,
+  "args": "-ngl 99 --n-cpu-moe 36 -c 8192 -np 1 --port 8089 --no-webui --moe-cache-mib 5000 -t 8 -lm none -fa on -ctk q8_0 -ctv q8_0"
+ },
+ {
+  "config": "d5500-n36-t8",
+  "tok_s": [
+   95.4,
+   92.6,
+   95.3
+  ],
+  "tok_s_media": 94.4,
+  "prefill_tok_s": 179,
+  "cpu_pct_media": 13,
+  "cpu_pct_max": 20,
+  "gpu_util_pct": 70,
+  "gpu_W": 91,
+  "vram_mb": 11753,
+  "gpu_MHz": 2621,
+  "aceptacion": null,
+  "args": "-ngl 99 --n-cpu-moe 36 -c 8192 -np 1 --port 8089 --no-webui --moe-cache-mib 5500 -t 8 -lm none -fa on -ctk q8_0 -ctv q8_0"
+ },
+ {
+  "config": "d5000-n38-t8",
+  "tok_s": [
+   92.1,
+   87.1,
+   88.4
+  ],
+  "tok_s_media": 89.2,
+  "prefill_tok_s": 165,
+  "cpu_pct_media": 13,
+  "cpu_pct_max": 19,
+  "gpu_util_pct": 66,
+  "gpu_W": 79,
+  "vram_mb": 10603,
+  "gpu_MHz": 2535,
+  "aceptacion": null,
+  "args": "-ngl 99 --n-cpu-moe 38 -c 8192 -np 1 --port 8089 --no-webui --moe-cache-mib 5000 -t 8 -lm none -fa on -ctk q8_0 -ctv q8_0"
+ },
+ {
+  "config": "d5000-n40-t8",
+  "tok_s": [
+   81.9,
+   80.9,
+   80.2
+  ],
+  "tok_s_media": 81.0,
+  "prefill_tok_s": 150,
+  "cpu_pct_media": 15,
+  "cpu_pct_max": 27,
+  "gpu_util_pct": 67,
+  "gpu_W": 85,
+  "vram_mb": 9955,
+  "gpu_MHz": 2575,
+  "aceptacion": null,
+  "args": "-ngl 99 --n-cpu-moe 40 -c 8192 -np 1 --port 8089 --no-webui --moe-cache-mib 5000 -t 8 -lm none -fa on -ctk q8_0 -ctv q8_0"
+ },
+ {
+  "config": "d5500-n40-t8",
+  "tok_s": [
+   86.9,
+   86.1,
+   86.9
+  ],
+  "tok_s_media": 86.7,
+  "prefill_tok_s": 147,
+  "cpu_pct_media": 15,
+  "cpu_pct_max": 25,
+  "gpu_util_pct": 68,
+  "gpu_W": 80,
+  "vram_mb": 10454,
+  "gpu_MHz": 2556,
+  "aceptacion": null,
+  "args": "-ngl 99 --n-cpu-moe 40 -c 8192 -np 1 --port 8089 --no-webui --moe-cache-mib 5500 -t 8 -lm none -fa on -ctk q8_0 -ctv q8_0"
+ },
+ {
+  "config": "d5500-n42-t8",
+  "tok_s": [
+   82.5,
+   80.7,
+   83.0
+  ],
+  "tok_s_media": 82.1,
+  "prefill_tok_s": 139,
+  "cpu_pct_media": 13,
+  "cpu_pct_max": 21,
+  "gpu_util_pct": 71,
+  "gpu_W": 89,
+  "vram_mb": 9754,
+  "gpu_MHz": 2676,
+  "aceptacion": null,
+  "args": "-ngl 99 --n-cpu-moe 42 -c 8192 -np 1 --port 8089 --no-webui --moe-cache-mib 5500 -t 8 -lm none -fa on -ctk q8_0 -ctv q8_0"
+ },
+ {
+  "config": "d4500-n36-t8",
+  "tok_s": [
+   88.4,
+   88.3,
+   88.6
+  ],
+  "tok_s_media": 88.4,
+  "prefill_tok_s": 158,
+  "cpu_pct_media": 15,
+  "cpu_pct_max": 23,
+  "gpu_util_pct": 76,
+  "gpu_W": 90,
+  "vram_mb": 10796,
+  "gpu_MHz": 2657,
+  "aceptacion": null,
+  "args": "-ngl 99 --n-cpu-moe 36 -c 8192 -np 1 --port 8089 --no-webui --moe-cache-mib 4500 -t 8 -lm none -fa on -ctk q8_0 -ctv q8_0"
+ },
+ {
+  "config": "d4000-n36-t6",
+  "tok_s": [
+   83.8,
+   84.5,
+   84.7
+  ],
+  "tok_s_media": 84.4,
+  "prefill_tok_s": 155,
+  "cpu_pct_media": 14,
+  "cpu_pct_max": 22,
+  "gpu_util_pct": 75,
+  "gpu_W": 87,
+  "vram_mb": 10298,
+  "gpu_MHz": 2611,
+  "aceptacion": null,
+  "args": "-ngl 99 --n-cpu-moe 36 -c 8192 -np 1 --port 8089 --no-webui --moe-cache-mib 4000 -t 6 -lm none -fa on -ctk q8_0 -ctv q8_0"
+ },
+ {
+  "config": "d4000-n36-t10",
+  "tok_s": [
+   82.0,
+   82.5,
+   82.9
+  ],
+  "tok_s_media": 82.5,
+  "prefill_tok_s": 153,
+  "cpu_pct_media": 14,
+  "cpu_pct_max": 20,
+  "gpu_util_pct": 74,
+  "gpu_W": 93,
+  "vram_mb": 10298,
+  "gpu_MHz": 2698,
+  "aceptacion": null,
+  "args": "-ngl 99 --n-cpu-moe 36 -c 8192 -np 1 --port 8089 --no-webui --moe-cache-mib 4000 -t 10 -lm none -fa on -ctk q8_0 -ctv q8_0"
+ },
+ {
+  "config": "d4500-n38-t8",
+  "tok_s": [
+   83.6,
+   83.8,
+   84.5
+  ],
+  "tok_s_media": 84.0,
+  "prefill_tok_s": 148,
+  "cpu_pct_media": 14,
+  "cpu_pct_max": 20,
+  "gpu_util_pct": 75,
+  "gpu_W": 90,
+  "vram_mb": 10152,
+  "gpu_MHz": 2622,
+  "aceptacion": null,
+  "args": "-ngl 99 --n-cpu-moe 38 -c 8192 -np 1 --port 8089 --no-webui --moe-cache-mib 4500 -t 8 -lm none -fa on -ctk q8_0 -ctv q8_0"
+ },
+ {
+  "config": "d5500-n44-t8",
+  "tok_s": [
+   76.9,
+   76.3,
+   77.1
+  ],
+  "tok_s_media": 76.8,
+  "prefill_tok_s": 132,
+  "cpu_pct_media": 14,
+  "cpu_pct_max": 18,
+  "gpu_util_pct": 75,
+  "gpu_W": 88,
+  "vram_mb": 9010,
+  "gpu_MHz": 2672,
+  "aceptacion": null,
+  "args": "-ngl 99 --n-cpu-moe 44 -c 8192 -np 1 --port 8089 --no-webui --moe-cache-mib 5500 -t 8 -lm none -fa on -ctk q8_0 -ctv q8_0"
+ },
+ {
+  "config": "d4000-n36-t8-r2",
+  "tok_s": [
+   82.9,
+   82.8,
+   83.5
+  ],
+  "tok_s_media": 83.1,
+  "prefill_tok_s": 164,
+  "cpu_pct_media": 16,
+  "cpu_pct_max": 24,
+  "gpu_util_pct": 73,
+  "gpu_W": 88,
+  "vram_mb": 10364,
+  "gpu_MHz": 2605,
+  "aceptacion": null,
+  "args": "-ngl 99 --n-cpu-moe 36 -c 8192 -np 1 --port 8089 --no-webui --moe-cache-mib 4000 -t 8 -lm none -fa on -ctk q8_0 -ctv q8_0"
+ },
+ {
+  "config": "e5800-n36-t8",
+  "tok_s": [
+   11.6,
+   11.8,
+   11.8
+  ],
+  "tok_s_media": 11.7,
+  "prefill_tok_s": 116,
+  "cpu_pct_media": 15,
+  "cpu_pct_max": 28,
+  "gpu_util_pct": 95,
+  "gpu_W": 70,
+  "vram_mb": 11795,
+  "gpu_MHz": 2759,
+  "aceptacion": null,
+  "args": "-ngl 99 --n-cpu-moe 36 -c 8192 -np 1 --port 8089 --no-webui --moe-cache-mib 5800 -t 8 -lm none -fa on -ctk q8_0 -ctv q8_0"
+ },
+ {
+  "config": "e6000-n36-t8",
+  "tok_s": [
+   11.1,
+   11.1,
+   11.1
+  ],
+  "tok_s_media": 11.1,
+  "prefill_tok_s": 109,
+  "cpu_pct_media": 15,
+  "cpu_pct_max": 25,
+  "gpu_util_pct": 94,
+  "gpu_W": 68,
+  "vram_mb": 11792,
+  "gpu_MHz": 2738,
+  "aceptacion": null,
+  "args": "-ngl 99 --n-cpu-moe 36 -c 8192 -np 1 --port 8089 --no-webui --moe-cache-mib 6000 -t 8 -lm none -fa on -ctk q8_0 -ctv q8_0"
+ },
+ {
+  "config": "e6000-n34-t8",
+  "tok_s": [
+   9.8,
+   9.8,
+   9.8
+  ],
+  "tok_s_media": 9.8,
+  "prefill_tok_s": 95,
+  "cpu_pct_media": 15,
+  "cpu_pct_max": 25,
+  "gpu_util_pct": 96,
+  "gpu_W": 64,
+  "vram_mb": 11790,
+  "gpu_MHz": 2762,
+  "aceptacion": null,
+  "args": "-ngl 99 --n-cpu-moe 34 -c 8192 -np 1 --port 8089 --no-webui --moe-cache-mib 6000 -t 8 -lm none -fa on -ctk q8_0 -ctv q8_0"
+ },
+ {
+  "config": "e6500-n34-t8",
+  "tok_s": [
+   9.2,
+   9.3,
+   9.2
+  ],
+  "tok_s_media": 9.2,
+  "prefill_tok_s": 89,
+  "cpu_pct_media": 16,
+  "cpu_pct_max": 24,
+  "gpu_util_pct": 95,
+  "gpu_W": 64,
+  "vram_mb": 11780,
+  "gpu_MHz": 2756,
+  "aceptacion": null,
+  "args": "-ngl 99 --n-cpu-moe 34 -c 8192 -np 1 --port 8089 --no-webui --moe-cache-mib 6500 -t 8 -lm none -fa on -ctk q8_0 -ctv q8_0"
+ },
+ {
+  "config": "e6500-n32-t8",
+  "tok_s": [
+   8.8,
+   8.8,
+   8.8
+  ],
+  "tok_s_media": 8.8,
+  "prefill_tok_s": 78,
+  "cpu_pct_media": 17,
+  "cpu_pct_max": 29,
+  "gpu_util_pct": 96,
+  "gpu_W": 64,
+  "vram_mb": 11775,
+  "gpu_MHz": 2761,
+  "aceptacion": null,
+  "args": "-ngl 99 --n-cpu-moe 32 -c 8192 -np 1 --port 8089 --no-webui --moe-cache-mib 6500 -t 8 -lm none -fa on -ctk q8_0 -ctv q8_0"
+ },
+ {
+  "config": "x-base",
+  "tok_s": [
+   96.1,
+   97.1,
+   92.6
+  ],
+  "tok_s_media": 95.2,
+  "prefill_tok_s": 177,
+  "cpu_pct_media": 14,
+  "cpu_pct_max": 18,
+  "gpu_util_pct": 69,
+  "gpu_W": 84,
+  "vram_mb": 11349,
+  "gpu_MHz": 2563,
+  "aceptacion": null,
+  "args": "-ngl 99 --n-cpu-moe 36 -c 8192 -np 1 --port 8089 --no-webui --moe-cache-mib 5000 -t 8 -lm none -fa on -ctk q8_0 -ctv q8_0"
+ },
+ {
+  "config": "e5500-n36-t6",
+  "tok_s": [
+   95.2,
+   97.2,
+   97.8
+  ],
+  "tok_s_media": 96.7,
+  "prefill_tok_s": 178,
+  "cpu_pct_media": 13,
+  "cpu_pct_max": 18,
+  "gpu_util_pct": 71,
+  "gpu_W": 88,
+  "vram_mb": 11768,
+  "gpu_MHz": 2591,
+  "aceptacion": null,
+  "args": "-ngl 99 --n-cpu-moe 36 -c 8192 -np 1 --port 8089 --no-webui --moe-cache-mib 5500 -t 6 -lm none -fa on -ctk q8_0 -ctv q8_0"
+ },
+ {
+  "config": "e5500-n36-t10",
+  "tok_s": [
+   93.5,
+   96.8,
+   95.9
+  ],
+  "tok_s_media": 95.4,
+  "prefill_tok_s": 161,
+  "cpu_pct_media": 25,
+  "cpu_pct_max": 75,
+  "gpu_util_pct": 60,
+  "gpu_W": 79,
+  "vram_mb": 11799,
+  "gpu_MHz": 2427,
+  "aceptacion": null,
+  "args": "-ngl 99 --n-cpu-moe 36 -c 8192 -np 1 --port 8089 --no-webui --moe-cache-mib 5500 -t 10 -lm none -fa on -ctk q8_0 -ctv q8_0"
+ },
+ {
+  "config": "e5500-n36-t12",
+  "tok_s": [
+   93.5,
+   94.3,
+   94.1
+  ],
+  "tok_s_media": 93.9,
+  "prefill_tok_s": 168,
+  "cpu_pct_media": 16,
+  "cpu_pct_max": 24,
+  "gpu_util_pct": 72,
+  "gpu_W": 96,
+  "vram_mb": 11763,
+  "gpu_MHz": 2676,
+  "aceptacion": null,
+  "args": "-ngl 99 --n-cpu-moe 36 -c 8192 -np 1 --port 8089 --no-webui --moe-cache-mib 5500 -t 12 -lm none -fa on -ctk q8_0 -ctv q8_0"
+ },
+ {
+  "config": "e5500-n36-t16",
+  "tok_s": [
+   92.7,
+   93.2,
+   91.1
+  ],
+  "tok_s_media": 92.4,
+  "prefill_tok_s": 167,
+  "cpu_pct_media": 16,
+  "cpu_pct_max": 21,
+  "gpu_util_pct": 67,
+  "gpu_W": 81,
+  "vram_mb": 11763,
+  "gpu_MHz": 2521,
+  "aceptacion": null,
+  "args": "-ngl 99 --n-cpu-moe 36 -c 8192 -np 1 --port 8089 --no-webui --moe-cache-mib 5500 -t 16 -lm none -fa on -ctk q8_0 -ctv q8_0"
+ },
+ {
+  "config": "e5500-n37-t8",
+  "tok_s": [
+   95.5,
+   95.4,
+   93.9
+  ],
+  "tok_s_media": 94.9,
+  "prefill_tok_s": 165,
+  "cpu_pct_media": 14,
+  "cpu_pct_max": 21,
+  "gpu_util_pct": 75,
+  "gpu_W": 94,
+  "vram_mb": 11500,
+  "gpu_MHz": 2622,
+  "aceptacion": null,
+  "args": "-ngl 99 --n-cpu-moe 37 -c 8192 -np 1 --port 8089 --no-webui --moe-cache-mib 5500 -t 8 -lm none -fa on -ctk q8_0 -ctv q8_0"
+ },
+ {
+  "config": "e5500-n35-t8",
+  "tok_s": [
+   11.2,
+   11.1,
+   11.2
+  ],
+  "tok_s_media": 11.2,
+  "prefill_tok_s": 106,
+  "cpu_pct_media": 16,
+  "cpu_pct_max": 26,
+  "gpu_util_pct": 95,
+  "gpu_W": 67,
+  "vram_mb": 11785,
+  "gpu_MHz": 2747,
+  "aceptacion": null,
+  "args": "-ngl 99 --n-cpu-moe 35 -c 8192 -np 1 --port 8089 --no-webui --moe-cache-mib 5500 -t 8 -lm none -fa on -ctk q8_0 -ctv q8_0"
+ },
+ {
+  "config": "e5500-n36-t8-q4kv",
+  "tok_s": [
+   96.7,
+   98.7,
+   95.5
+  ],
+  "tok_s_media": 97.0,
+  "prefill_tok_s": 171,
+  "cpu_pct_media": 14,
+  "cpu_pct_max": 18,
+  "gpu_util_pct": 68,
+  "gpu_W": 89,
+  "vram_mb": 11627,
+  "gpu_MHz": 2603,
+  "aceptacion": null,
+  "args": "-ngl 99 --n-cpu-moe 36 -c 8192 -np 1 --port 8089 --no-webui --moe-cache-mib 5500 -t 8 -lm none -fa on -ctk q4_0 -ctv q4_0"
+ },
+ {
+  "config": "e5500-n36-t8-ub512-b512",
+  "tok_s": [
+   92.6,
+   92.5,
+   89.8
+  ],
+  "tok_s_media": 91.6,
+  "prefill_tok_s": 165,
+  "cpu_pct_media": 21,
+  "cpu_pct_max": 28,
+  "gpu_util_pct": 68,
+  "gpu_W": 88,
+  "vram_mb": 11785,
+  "gpu_MHz": 2597,
+  "aceptacion": null,
+  "args": "-ngl 99 --n-cpu-moe 36 -c 8192 -np 1 --port 8089 --no-webui --moe-cache-mib 5500 -t 8 -lm none -b 512 -ub 512 -fa on -ctk q8_0 -ctv q8_0"
+ },
+ {
+  "config": "x-ot-exps-all36",
+  "tok_s": [
+   97.6,
+   92.2,
+   95.0
+  ],
+  "tok_s_media": 94.9,
+  "prefill_tok_s": 175,
+  "cpu_pct_media": 13,
+  "cpu_pct_max": 19,
+  "gpu_util_pct": 69,
+  "gpu_W": 88,
+  "vram_mb": 11348,
+  "gpu_MHz": 2590,
+  "aceptacion": null,
+  "args": "-ngl 99 -c 8192 -np 1 --port 8089 --no-webui -ot blk\\.([0-9]|[12][0-9]|3[0-5])\\.ffn_.*_exps=CPU --moe-cache-mib 5000 -t 8 -lm none -fa on -ctk q8_0 -ctv q8_0"
+ },
+ {
+  "config": "x-ot-gateup-44",
+  "tok_s": [
+   47.3,
+   46.9,
+   48.5
+  ],
+  "tok_s_media": 47.5,
+  "prefill_tok_s": 135,
+  "cpu_pct_media": 41,
+  "cpu_pct_max": 48,
+  "gpu_util_pct": 21,
+  "gpu_W": 59,
+  "vram_mb": 9224,
+  "gpu_MHz": 2643,
+  "aceptacion": null,
+  "args": "-ngl 99 -c 8192 -np 1 --port 8089 --no-webui -ot blk\\.([0-9]|[1-3][0-9]|4[0-3])\\.ffn_(gate|up)_exps=CPU --moe-cache-mib 5000 -t 8 -lm none -fa on -ctk q8_0 -ctv q8_0"
+ },
+ {
+  "config": "x-share01",
+  "tok_s": [
+   83.3,
+   87.6,
+   81.9
+  ],
+  "tok_s_media": 84.2,
+  "prefill_tok_s": 174,
+  "cpu_pct_media": 40,
+  "cpu_pct_max": 56,
+  "gpu_util_pct": 69,
+  "gpu_W": 90,
+  "vram_mb": 11354,
+  "gpu_MHz": 2657,
+  "aceptacion": null,
+  "args": "-ngl 99 --n-cpu-moe 36 -c 8192 -np 1 --port 8089 --no-webui --moe-cache-mib 5000 --moe-cache-cpu-share 0.1 -t 8 -lm none -fa on -ctk q8_0 -ctv q8_0"
+ },
+ {
+  "config": "x-share02",
+  "tok_s": [
+   87.3,
+   82.7,
+   84.5
+  ],
+  "tok_s_media": 84.8,
+  "prefill_tok_s": 178,
+  "cpu_pct_media": 38,
+  "cpu_pct_max": 44,
+  "gpu_util_pct": 63,
+  "gpu_W": 82,
+  "vram_mb": 11354,
+  "gpu_MHz": 2584,
+  "aceptacion": null,
+  "args": "-ngl 99 --n-cpu-moe 36 -c 8192 -np 1 --port 8089 --no-webui --moe-cache-mib 5000 --moe-cache-cpu-share 0.2 -t 8 -lm none -fa on -ctk q8_0 -ctv q8_0"
+ },
+ {
+  "config": "x-tb16",
+  "tok_s": [
+   98.0,
+   90.9,
+   91.6
+  ],
+  "tok_s_media": 93.5,
+  "prefill_tok_s": 174,
+  "cpu_pct_media": 12,
+  "cpu_pct_max": 15,
+  "gpu_util_pct": 73,
+  "gpu_W": 89,
+  "vram_mb": 11348,
+  "gpu_MHz": 2566,
+  "aceptacion": null,
+  "args": "-ngl 99 --n-cpu-moe 36 -c 8192 -np 1 --port 8089 --no-webui --moe-cache-mib 5000 -t 8 -lm none -fa on -ctk q8_0 -ctv q8_0 -tb 16"
+ },
+ {
+  "config": "x-tb24",
+  "tok_s": [
+   97.7,
+   92.3,
+   92.6
+  ],
+  "tok_s_media": 94.2,
+  "prefill_tok_s": 177,
+  "cpu_pct_media": 12,
+  "cpu_pct_max": 16,
+  "gpu_util_pct": 67,
+  "gpu_W": 91,
+  "vram_mb": 11348,
+  "gpu_MHz": 2587,
+  "aceptacion": null,
+  "args": "-ngl 99 --n-cpu-moe 36 -c 8192 -np 1 --port 8089 --no-webui --moe-cache-mib 5000 -t 8 -lm none -fa on -ctk q8_0 -ctv q8_0 -tb 24"
+ },
+ {
+  "config": "x-ub2048",
+  "tok_s": [
+   91.9,
+   97.7,
+   93.0
+  ],
+  "tok_s_media": 94.2,
+  "prefill_tok_s": 171,
+  "cpu_pct_media": 12,
+  "cpu_pct_max": 21,
+  "gpu_util_pct": 66,
+  "gpu_W": 80,
+  "vram_mb": 11564,
+  "gpu_MHz": 2485,
+  "aceptacion": null,
+  "args": "-ngl 99 --n-cpu-moe 36 -c 8192 -np 1 --port 8089 --no-webui --moe-cache-mib 5000 -t 8 -lm none -fa on -ctk q8_0 -ctv q8_0 -b 4096 -ub 2048"
+ },
+ {
+  "config": "x-pmask",
+  "tok_s": [
+   93.5,
+   95.4,
+   95.1
+  ],
+  "tok_s_media": 94.7,
+  "prefill_tok_s": 177,
+  "cpu_pct_media": 13,
+  "cpu_pct_max": 18,
+  "gpu_util_pct": 72,
+  "gpu_W": 92,
+  "vram_mb": 11384,
+  "gpu_MHz": 2585,
+  "aceptacion": null,
+  "args": "-ngl 99 --n-cpu-moe 36 -c 8192 -np 1 --port 8089 --no-webui --moe-cache-mib 5000 -t 8 -lm none -fa on -ctk q8_0 -ctv q8_0 -C 0xFF --cpu-strict 1"
+ },
+ {
+  "config": "x-prio2",
+  "tok_s": [
+   97.3,
+   92.8,
+   92.6
+  ],
+  "tok_s_media": 94.2,
+  "prefill_tok_s": 174,
+  "cpu_pct_media": 16,
+  "cpu_pct_max": 19,
+  "gpu_util_pct": 69,
+  "gpu_W": 81,
+  "vram_mb": 11384,
+  "gpu_MHz": 2496,
+  "aceptacion": null,
+  "args": "-ngl 99 --n-cpu-moe 36 -c 8192 -np 1 --port 8089 --no-webui --moe-cache-mib 5000 -t 8 -lm none -fa on -ctk q8_0 -ctv q8_0 --prio 2"
+ },
+ {
+  "config": "x-poll0",
+  "tok_s": [
+   97.7,
+   92.1,
+   91.0
+  ],
+  "tok_s_media": 93.6,
+  "prefill_tok_s": 174,
+  "cpu_pct_media": 16,
+  "cpu_pct_max": 22,
+  "gpu_util_pct": 75,
+  "gpu_W": 88,
+  "vram_mb": 11384,
+  "gpu_MHz": 2556,
+  "aceptacion": null,
+  "args": "-ngl 99 --n-cpu-moe 36 -c 8192 -np 1 --port 8089 --no-webui --moe-cache-mib 5000 -t 8 -lm none -fa on -ctk q8_0 -ctv q8_0 --poll 0"
+ },
+ {
+  "config": "x-poll100",
+  "tok_s": [
+   92.2,
+   91.6,
+   92.5
+  ],
+  "tok_s_media": 92.1,
+  "prefill_tok_s": 176,
+  "cpu_pct_media": 13,
+  "cpu_pct_max": 21,
+  "gpu_util_pct": 65,
+  "gpu_W": 85,
+  "vram_mb": 11384,
+  "gpu_MHz": 2533,
+  "aceptacion": null,
+  "args": "-ngl 99 --n-cpu-moe 36 -c 8192 -np 1 --port 8089 --no-webui --moe-cache-mib 5000 -t 8 -lm none -fa on -ctk q8_0 -ctv q8_0 --poll 100"
+ },
+ {
+  "config": "x-ngram-mod",
+  "tok_s": [
+   91.5,
+   92.1,
+   93.3
+  ],
+  "tok_s_media": 92.3,
+  "prefill_tok_s": 169,
+  "cpu_pct_media": 20,
+  "cpu_pct_max": 27,
+  "gpu_util_pct": 65,
+  "gpu_W": 85,
+  "vram_mb": 11384,
+  "gpu_MHz": 2517,
+  "aceptacion": null,
+  "args": "-ngl 99 --n-cpu-moe 36 -c 8192 -np 1 --port 8089 --no-webui --moe-cache-mib 5000 -t 8 -lm none -fa on -ctk q8_0 -ctv q8_0 --spec-type ngram-mod"
+ },
+ {
+  "config": "x-dflash2",
+  "tok_s": [
+   96.4,
+   95.9,
+   93.7
+  ],
+  "tok_s_media": 95.3,
+  "prefill_tok_s": 175,
+  "cpu_pct_media": 13,
+  "cpu_pct_max": 16,
+  "gpu_util_pct": 68,
+  "gpu_W": 82,
+  "vram_mb": 11384,
+  "gpu_MHz": 2491,
+  "aceptacion": null,
+  "args": "-ngl 99 --n-cpu-moe 36 -c 8192 -np 1 --port 8089 --no-webui --moe-cache-mib 5000 -t 8 -lm none -fa on -ctk q8_0 -ctv q8_0 --spec-type draft-dflash2"
+ },
+ {
+  "config": "x-draft05",
+  "tok_s": [
+   91.6,
+   91.1,
+   95.0
+  ],
+  "tok_s_media": 92.6,
+  "prefill_tok_s": 175,
+  "cpu_pct_media": 13,
+  "cpu_pct_max": 17,
+  "gpu_util_pct": 73,
+  "gpu_W": 93,
+  "vram_mb": 11385,
+  "gpu_MHz": 2631,
+  "aceptacion": null,
+  "args": "-ngl 99 --n-cpu-moe 36 -c 8192 -np 1 --port 8089 --no-webui --moe-cache-mib 5000 -t 8 -lm none -fa on -ctk q8_0 -ctv q8_0 -md -ngld 99 --spec-type draft-simple --spec-draft-n-min 1 --spec-draft-p-min 0.5 --spec-draft-n-max 8"
+ },
+ {
+  "config": "7b-base",
+  "tok_s": [
+   95.8,
+   98.5,
+   100.2
+  ],
+  "tok_s_media": 98.2,
+  "prefill_tok_s": 1216,
+  "cpu_pct_media": 32,
+  "cpu_pct_max": 46,
+  "gpu_util_pct": 67,
+  "gpu_W": 101,
+  "vram_mb": 6013,
+  "gpu_MHz": 2187,
+  "aceptacion": null,
+  "args": "-ngl 99 -c 20480 -np 1 --port 8089 --no-webui"
+ },
+ {
+  "config": "7b-nommap",
+  "tok_s": [
+   97.5,
+   97.7,
+   100.8
+  ],
+  "tok_s_media": 98.6,
+  "prefill_tok_s": 1233,
+  "cpu_pct_media": 17,
+  "cpu_pct_max": 28,
+  "gpu_util_pct": 76,
+  "gpu_W": 105,
+  "vram_mb": 6013,
+  "gpu_MHz": 2271,
+  "aceptacion": null,
+  "args": "-ngl 99 -c 20480 -np 1 --port 8089 --no-webui -lm none"
+ },
+ {
+  "config": "7b-fa-kv8",
+  "tok_s": [
+   99.3,
+   95.6,
+   102.5
+  ],
+  "tok_s_media": 99.1,
+  "prefill_tok_s": 1180,
+  "cpu_pct_media": 12,
+  "cpu_pct_max": 16,
+  "gpu_util_pct": 92,
+  "gpu_W": 113,
+  "vram_mb": 5492,
+  "gpu_MHz": 2356,
+  "aceptacion": null,
+  "args": "-ngl 99 -c 20480 -np 1 --port 8089 --no-webui -lm none -fa on -ctk q8_0 -ctv q8_0"
+ },
+ {
+  "config": "7b-draft-n16",
+  "tok_s": [
+   157.2,
+   118.6,
+   166.1
+  ],
+  "tok_s_media": 147.3,
+  "prefill_tok_s": 879,
+  "cpu_pct_media": 16,
+  "cpu_pct_max": 18,
+  "gpu_util_pct": 67,
+  "gpu_W": 75,
+  "vram_mb": 6688,
+  "gpu_MHz": 2344,
+  "aceptacion": 0.6,
+  "args": "-ngl 99 -c 20480 -np 1 --port 8089 --no-webui -lm none -md -ngld 99 --spec-type draft-simple --spec-draft-n-max 16 --spec-draft-n-min 1 --spec-draft-p-min 0.5"
+ },
+ {
+  "config": "7b-draft-n24",
+  "tok_s": [
+   162.5,
+   118.0,
+   163.9
+  ],
+  "tok_s_media": 148.1,
+  "prefill_tok_s": 896,
+  "cpu_pct_media": 18,
+  "cpu_pct_max": 21,
+  "gpu_util_pct": 63,
+  "gpu_W": 80,
+  "vram_mb": 6688,
+  "gpu_MHz": 2587,
+  "aceptacion": 0.72,
+  "args": "-ngl 99 -c 20480 -np 1 --port 8089 --no-webui -lm none -md -ngld 99 --spec-type draft-simple --spec-draft-n-max 24 --spec-draft-n-min 1 --spec-draft-p-min 0.6"
+ },
+ {
+  "config": "7b-draft-kv8",
+  "tok_s": [
+   156.0,
+   115.2,
+   165.6
+  ],
+  "tok_s_media": 145.6,
+  "prefill_tok_s": 833,
+  "cpu_pct_media": 16,
+  "cpu_pct_max": 23,
+  "gpu_util_pct": 55,
+  "gpu_W": 82,
+  "vram_mb": 6169,
+  "gpu_MHz": 2523,
+  "aceptacion": 0.6,
+  "args": "-ngl 99 -c 20480 -np 1 --port 8089 --no-webui -lm none -md -ngld 99 --spec-type draft-simple --spec-draft-n-max 16 --spec-draft-n-min 1 --spec-draft-p-min 0.5 -fa on -ctk q8_0 -ctv q8_0"
+ },
+ {
+  "config": "7b-ngram-mod",
+  "tok_s": [
+   94.9,
+   101.4,
+   99.4
+  ],
+  "tok_s_media": 98.6,
+  "prefill_tok_s": 1266,
+  "cpu_pct_media": 13,
+  "cpu_pct_max": 22,
+  "gpu_util_pct": 85,
+  "gpu_W": 110,
+  "vram_mb": 6013,
+  "gpu_MHz": 2457,
+  "aceptacion": null,
+  "args": "-ngl 99 -c 20480 -np 1 --port 8089 --no-webui -lm none --spec-type ngram-mod"
+ },
+ {
+  "config": "7b-draft-ub1024",
+  "tok_s": [
+   164.1,
+   120.6,
+   168.3
+  ],
+  "tok_s_media": 151.0,
+  "prefill_tok_s": 893,
+  "cpu_pct_media": 17,
+  "cpu_pct_max": 23,
+  "gpu_util_pct": 70,
+  "gpu_W": 81,
+  "vram_mb": 6904,
+  "gpu_MHz": 2593,
+  "aceptacion": 0.6,
+  "args": "-ngl 99 -c 20480 -np 1 --port 8089 --no-webui -lm none -ub 1024 -md -ngld 99 --spec-type draft-simple --spec-draft-n-max 16 --spec-draft-n-min 1 --spec-draft-p-min 0.5"
+ },
+ {
+  "config": "sm-q3-n4-p0.5",
+  "tok_s": [
+   25.9,
+   25.0,
+   25.0
+  ],
+  "tok_s_media": 25.3,
+  "prefill_tok_s": 154,
+  "cpu_pct_media": 15,
+  "cpu_pct_max": 21,
+  "gpu_util_pct": 85,
+  "gpu_W": 75,
+  "vram_mb": 11831,
+  "gpu_MHz": 2701,
+  "aceptacion": 0.71,
+  "args": "-ngl 99 --n-cpu-moe 36 -c 8192 -np 1 --port 8089 --no-webui --moe-cache-mib 5000 -t 8 -lm none -fa on -ctk q8_0 -ctv q8_0 -md -ngld 99 --spec-type draft-simple --spec-draft-n-max 4 --spec-draft-n-min 1 --spec-draft-p-min 0.5"
+ },
+ {
+  "config": "sm-q3-n8-p0.5",
+  "tok_s": [
+   24.5,
+   21.3,
+   21.7
+  ],
+  "tok_s_media": 22.5,
+  "prefill_tok_s": 160,
+  "cpu_pct_media": 15,
+  "cpu_pct_max": 23,
+  "gpu_util_pct": 90,
+  "gpu_W": 77,
+  "vram_mb": 11830,
+  "gpu_MHz": 2728,
+  "aceptacion": 0.58,
+  "args": "-ngl 99 --n-cpu-moe 36 -c 8192 -np 1 --port 8089 --no-webui --moe-cache-mib 5000 -t 8 -lm none -fa on -ctk q8_0 -ctv q8_0 -md -ngld 99 --spec-type draft-simple --spec-draft-n-max 8 --spec-draft-n-min 1 --spec-draft-p-min 0.5"
+ },
+ {
+  "config": "sm-q3-n16-p0.5",
+  "tok_s": [
+   19.1,
+   18.3,
+   17.1
+  ],
+  "tok_s_media": 18.2,
+  "prefill_tok_s": 173,
+  "cpu_pct_media": 16,
+  "cpu_pct_max": 24,
+  "gpu_util_pct": 90,
+  "gpu_W": 75,
+  "vram_mb": 11832,
+  "gpu_MHz": 2725,
+  "aceptacion": 0.44,
+  "args": "-ngl 99 --n-cpu-moe 36 -c 8192 -np 1 --port 8089 --no-webui --moe-cache-mib 5000 -t 8 -lm none -fa on -ctk q8_0 -ctv q8_0 -md -ngld 99 --spec-type draft-simple --spec-draft-n-max 16 --spec-draft-n-min 1 --spec-draft-p-min 0.5"
+ },
+ {
+  "config": "sm-q3-n8-p0.7",
+  "tok_s": [
+   23.4,
+   22.4,
+   26.6
+  ],
+  "tok_s_media": 24.1,
+  "prefill_tok_s": 169,
+  "cpu_pct_media": 16,
+  "cpu_pct_max": 24,
+  "gpu_util_pct": 88,
+  "gpu_W": 75,
+  "vram_mb": 11831,
+  "gpu_MHz": 2691,
+  "aceptacion": 0.76,
+  "args": "-ngl 99 --n-cpu-moe 36 -c 8192 -np 1 --port 8089 --no-webui --moe-cache-mib 5000 -t 8 -lm none -fa on -ctk q8_0 -ctv q8_0 -md -ngld 99 --spec-type draft-simple --spec-draft-n-max 8 --spec-draft-n-min 1 --spec-draft-p-min 0.7"
+ },
+ {
+  "config": "sm-q3-n16-p0.8",
+  "tok_s": [
+   23.5,
+   24.8,
+   24.1
+  ],
+  "tok_s_media": 24.1,
+  "prefill_tok_s": 172,
+  "cpu_pct_media": 15,
+  "cpu_pct_max": 23,
+  "gpu_util_pct": 89,
+  "gpu_W": 78,
+  "vram_mb": 11832,
+  "gpu_MHz": 2710,
+  "aceptacion": 0.8,
+  "args": "-ngl 99 --n-cpu-moe 36 -c 8192 -np 1 --port 8089 --no-webui --moe-cache-mib 5000 -t 8 -lm none -fa on -ctk q8_0 -ctv q8_0 -md -ngld 99 --spec-type draft-simple --spec-draft-n-max 16 --spec-draft-n-min 1 --spec-draft-p-min 0.8"
+ },
+ {
+  "config": "sm-q3-n8-n34",
+  "tok_s": [
+   24.4,
+   21.1,
+   21.4
+  ],
+  "tok_s_media": 22.3,
+  "prefill_tok_s": 158,
+  "cpu_pct_media": 14,
+  "cpu_pct_max": 19,
+  "gpu_util_pct": 90,
+  "gpu_W": 78,
+  "vram_mb": 11888,
+  "gpu_MHz": 2733,
+  "aceptacion": 0.58,
+  "args": "-ngl 99 --n-cpu-moe 34 -c 8192 -np 1 --port 8089 --no-webui --moe-cache-mib 4500 -t 8 -lm none -fa on -ctk q8_0 -ctv q8_0 -md -ngld 99 --spec-type draft-simple --spec-draft-n-max 8 --spec-draft-n-min 1 --spec-draft-p-min 0.5"
+ },
+ {
+  "config": "base24-eco",
+  "tok_s": [
+   30.3,
+   32.0,
+   38.6
+  ],
+  "tok_s_media": 33.6,
+  "prefill_tok_s": 81,
+  "cpu_pct_media": 91,
+  "cpu_pct_max": 100,
+  "gpu_util_pct": 17,
+  "gpu_W": 49,
+  "vram_mb": 10912,
+  "gpu_MHz": 2502,
+  "aceptacion": null,
+  "args": "-ngl 99 --n-cpu-moe 24 -c 8192 -np 1 --port 8089 --no-webui"
+ },
+ {
+  "config": "x-base-eco",
+  "tok_s": [
+   78.2,
+   75.8,
+   79.0
+  ],
+  "tok_s_media": 77.7,
+  "prefill_tok_s": 133,
+  "cpu_pct_media": 20,
+  "cpu_pct_max": 31,
+  "gpu_util_pct": 55,
+  "gpu_W": 63,
+  "vram_mb": 11494,
+  "gpu_MHz": 2401,
+  "aceptacion": null,
+  "args": "-ngl 99 --n-cpu-moe 36 -c 8192 -np 1 --port 8089 --no-webui --moe-cache-mib 5000 -t 8 -lm none -fa on -ctk q8_0 -ctv q8_0"
+ },
+ {
+  "config": "7b-base-eco",
+  "tok_s": [
+   74.7,
+   74.6,
+   76.7
+  ],
+  "tok_s_media": 75.4,
+  "prefill_tok_s": 934,
+  "cpu_pct_media": 17,
+  "cpu_pct_max": 31,
+  "gpu_util_pct": 93,
+  "gpu_W": 69,
+  "vram_mb": 6111,
+  "gpu_MHz": 1838,
+  "aceptacion": null,
+  "args": "-ngl 99 -c 20480 -np 1 --port 8089 --no-webui"
+ },
+ {
+  "config": "7b-draft-n16-eco",
+  "tok_s": [
+   114.4,
+   89.3,
+   123.9
+  ],
+  "tok_s_media": 109.2,
+  "prefill_tok_s": 527,
+  "cpu_pct_media": 17,
+  "cpu_pct_max": 23,
+  "gpu_util_pct": 59,
+  "gpu_W": 68,
+  "vram_mb": 6787,
+  "gpu_MHz": 2445,
+  "aceptacion": 0.6,
+  "args": "-ngl 99 -c 20480 -np 1 --port 8089 --no-webui -lm none -md -ngld 99 --spec-type draft-simple --spec-draft-n-max 16 --spec-draft-n-min 1 --spec-draft-p-min 0.5"
+ }
+]

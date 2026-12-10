@@ -1,0 +1,109 @@
+[
+  {
+    "config": "base",
+    "tok_s": [
+      74.1,
+      73.3,
+      74.7
+    ],
+    "tok_s_media": 74.0,
+    "aceptacion": null,
+    "W_media": 74.0,
+    "W_max": 81.16,
+    "T_max": 61.0
+  },
+  {
+    "config": "draft05-n16-p5",
+    "tok_s": [
+      111.1,
+      86.5,
+      125.5
+    ],
+    "tok_s_media": 107.7,
+    "aceptacion": 0.58,
+    "W_media": 67.8,
+    "W_max": 79.89,
+    "T_max": 62.0
+  },
+  {
+    "config": "ctx20k-f16",
+    "tok_s": [
+      106.3,
+      88.2,
+      116.4
+    ],
+    "tok_s_media": 103.6,
+    "aceptacion": 0.58,
+    "W_media": 67.0,
+    "W_max": 79.03,
+    "T_max": 60.0,
+    "vram_mb_tras_cargar": 7461,
+    "contexto_largo": {
+      "prompt_tokens": 14361,
+      "prefill_tok_s": 2454,
+      "gen_tok_s": 61.8,
+      "recupera_dato": true,
+      "seg": 8.0
+    }
+  },
+  {
+    "config": "moe-cpu48",
+    "tok_s": [
+      15.8,
+      18.8,
+      21.5
+    ],
+    "tok_s_media": 18.7,
+    "aceptacion": null,
+    "W_media": 40.2,
+    "W_max": 53.7,
+    "T_max": 61.0,
+    "vram_mb_tras_cargar": 3117,
+    "contexto_largo": null
+  },
+  {
+    "config": "moe-cpu30",
+    "tok_s": [
+      28.8,
+      30.1,
+      33.8
+    ],
+    "tok_s_media": 30.9,
+    "aceptacion": null,
+    "W_media": 46.7,
+    "W_max": 60.94,
+    "T_max": 63.0,
+    "vram_mb_tras_cargar": 9444,
+    "contexto_largo": null
+  },
+  {
+    "config": "moe-cpu24",
+    "tok_s": [
+      34.0,
+      38.2,
+      39.7
+    ],
+    "tok_s_media": 37.3,
+    "aceptacion": null,
+    "W_media": 48.6,
+    "W_max": 66.37,
+    "T_max": 63.0,
+    "vram_mb_tras_cargar": 11485,
+    "contexto_largo": null
+  },
+  {
+    "config": "moe-cpu18",
+    "tok_s": [
+      9.1,
+      9.9,
+      9.8
+    ],
+    "tok_s_media": 9.6,
+    "aceptacion": null,
+    "W_media": 62.2,
+    "W_max": 72.68,
+    "T_max": 67.0,
+    "vram_mb_tras_cargar": 11840,
+    "contexto_largo": null
+  }
+]

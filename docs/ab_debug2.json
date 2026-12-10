@@ -1,0 +1,184 @@
+{
+ "resumen": {
+  "cond": "full",
+  "total": "5/9",
+  "por_lenguaje": {
+   "python": "0/1",
+   "rust": "2/2",
+   "csharp": "1/2",
+   "gdscript": "2/4"
+  },
+  "tokens": 3518,
+  "workers": 4,
+  "wall_s": 218
+ },
+ "filas": [
+  {
+   "lang": "python",
+   "task": "top_words",
+   "ok": false,
+   "state": "ok",
+   "fails": [
+    "top_words(\"b b a a c\", 3) -> obtenido [\"b\",\"a\",\"c\"], esperado [\"a\",\"b\",\"c\"]"
+   ],
+   "code": "import re\nfrom collections import Counter\n\ndef top_words(text: str, n: int) -> list[str]:\n    words = re.findall(r'\\b[a-z]+\\b', text.lower())\n    word_counts = Counter(words)\n    return [word for word, _ in word_counts.most_common(n)]\n",
+   "steps": 1,
+   "searches": 0,
+   "trace": [
+    "ok"
+   ],
+   "last_feedback": "",
+   "tokens": 67,
+   "gen_s": 3.1
+  },
+  {
+   "lang": "rust",
+   "task": "merge_intervals",
+   "ok": true,
+   "state": "ok",
+   "fails": [],
+   "code": "fn merge_intervals(iv: Vec<Vec<i64>>) -> Vec<Vec<i64>> {\n    let mut sorted_iv: Vec<Vec<i64>> = iv.clone();\n    sorted_iv.sort_by_key(|x| x[0]);\n\n    let mut merged: Vec<Vec<i64>> = Vec::new();\n    for interval in sorted_iv {\n        if let Some(last) = merged.last_mut() {\n            if interval[0] <= last[1] {\n                last[1] = last[1].max(interval[1]);\n            } else {\n                merged.push(interval);\n            }\n        } else {\n            merged.push(interval);\n        }\n    }\n\n    merged\n}\n",
+   "steps": 3,
+   "searches": 0,
+   "trace": [
+    "compile_error",
+    "compile_error",
+    "ok"
+   ],
+   "last_feedback": "No pasa (compile_error):\nerror[E0282]: type annotations needed for `Vec<_>`\n --> main.rs:6:9\n  |\n6 |     let mut merged = Vec::new();\n  |         ^^^^^^^^^^\n...\n9 |             if interval[0] <= last[1] {\n  |                               ---- type must be known at this point\n  |\nhelp: consider giving `merged` an explicit type, where the type for type parameter `T` is specified\n  |\n6 |     let mut merged: Vec<T> = Vec::new();\n  |                   ++++++++\n\nerror: aborting due to 1 previous error\n\nFor more information about this error, try `rustc --explain E0282`.\n\n\nTu código es idéntico al intento anterior; cambia el enfoque.\n",
+   "tokens": 401,
+   "gen_s": 14.7
+  },
+  {
+   "lang": "rust",
+   "task": "top_words",
+   "ok": true,
+   "state": "ok",
+   "fails": [],
+   "code": "use std::collections::HashMap;\n\nfn top_words(text: &str, n: i64) -> Vec<String> {\n    let mut word_counts = HashMap::new();\n    let text_lowercase = text.to_lowercase();\n    let words = text_lowercase.split(|c: char| !c.is_alphabetic());\n    for word in words {\n        if !word.is_empty() {\n            *word_counts.entry(word).or_insert(0) += 1;\n        }\n    }\n    let mut words_vec: Vec<_> = word_counts.into_iter().collect();\n    words_vec.sort_by(|a, b| b.1.cmp(&a.1).then_with(|| a.0.cmp(b.0)));\n    words_vec.into_iter().map(|(word, _)| word).take(n as usize).map(String::from).collect()\n}\n",
+   "steps": 3,
+   "searches": 0,
+   "trace": [
+    "compile_error",
+    "compile_error",
+    "ok"
+   ],
+   "last_feedback": "No pasa (compile_error):\nerror[E0716]: temporary value dropped while borrowed\n --> main.rs:6:17\n  |\n6 |     let words = text.to_lowercase().split(|c: char| !c.is_alphabetic());\n  |                 ^^^^^^^^^^^^^^^^^^^                                    - temporary value is freed at the end of this statement\n  |                 |\n  |                 creates a temporary value which is freed while still in use\n7 |     for word in words {\n  |                 ----- borrow later used here\n  |\nhelp: consider using a `let` binding to create a longer lived value\n  |\n6 ~     let binding = text.to_lowercase();\n7 ~     let words = binding.split(|c: char| !c.is_alphabetic());\n  |\n\nerror: aborting due to 1 previous error\n\nFor more information about this error, try `rustc --explain E0716`.\n\n\nTu código es idéntico al intento anterior; cambia el enfoque.\n",
+   "tokens": 526,
+   "gen_s": 11.3
+  },
+  {
+   "lang": "csharp",
+   "task": "snap_to_grid",
+   "ok": true,
+   "state": "ok",
+   "fails": [],
+   "code": "using Godot;\n\npublic static class Solution\n{\n    public static Vector2 SnapToGrid(Vector2 v, float cell)\n    {\n        return new Vector2(\n            Mathf.Floor(v.X / cell + 0.5f) * cell,\n            Mathf.Floor(v.Y / cell + 0.5f) * cell\n        );\n    }\n}\n",
+   "steps": 3,
+   "searches": 0,
+   "trace": [
+    "compile_error",
+    "ok",
+    "ok"
+   ],
+   "last_feedback": "No pasa (ok):\nsnap_to_grid([4, 6], 8.0) -> obtenido 0.000,8.000, esperado 8.000,8.000\n",
+   "tokens": 398,
+   "gen_s": 11.6
+  },
+  {
+   "lang": "csharp",
+   "task": "top_words",
+   "ok": false,
+   "state": "ok",
+   "fails": [
+    "top_words(\"It's it's IT\", 2) -> obtenido [\"it\\u0027s\",\"it\"], esperado [\"it\",\"s\"]"
+   ],
+   "code": "using System;\nusing System.Collections.Generic;\nusing System.Linq;\n\npublic static class Solution\n{\n    public static List<string> TopWords(string text, int n)\n    {\n        // Convert text to lowercase and split into words\n        var words = text.ToLower().Split(new char[] { ' ', ',', '.', '!', '?' }, StringSplitOptions.RemoveEmptyEntries);\n\n        // Group words and count their occurrences\n        var wordCounts = words.GroupBy(word => word)\n                               .ToDictionary(group => group.Key, group => group.Count());\n\n        // Sort words by frequency (descending) and then alphabetically\n        var sortedWords = wordCounts.OrderByDescending(pair => pair.Value)\n                                     .ThenBy(pair => pair.Key)\n                                     .Select(pair => pair.Key)\n                                     .Take(n)\n                                     .ToList();\n\n        return sortedWords;\n    }\n}\n",
+   "steps": 1,
+   "searches": 0,
+   "trace": [
+    "ok"
+   ],
+   "last_feedback": "",
+   "tokens": 170,
+   "gen_s": 6.3
+  },
+  {
+   "lang": "gdscript",
+   "task": "balanced",
+   "ok": true,
+   "state": "ok",
+   "fails": [],
+   "code": "extends RefCounted\n\nstatic func balanced(s: String) -> bool:\n    var stack = []\n    var mapping = {\n        ')' : '(',\n        ']' : '[',\n        '}' : '{'\n    }\n    \n    for char in s:\n        if char in mapping.values():\n            stack.append(char)\n        elif char in mapping.keys():\n            if stack.is_empty() or stack.pop_back() != mapping[char]:\n                return false\n    \n    return stack.is_empty()\n",
+   "steps": 2,
+   "searches": 0,
+   "trace": [
+    "compile_error",
+    "ok"
+   ],
+   "last_feedback": "No pasa (compile_error):\nSCRIPT ERROR: Invalid call. Nonexistent function 'pop' in base 'Array'.\n   at: balanced (res://sol.gd:15)\nSCRIPT ERROR: Invalid call. Nonexistent function 'pop' in base 'Array'.\n   at: balanced (res://sol.gd:15)\n",
+   "tokens": 243,
+   "gen_s": 8.3
+  },
+  {
+   "lang": "gdscript",
+   "task": "gcd_list",
+   "ok": true,
+   "state": "ok",
+   "fails": [],
+   "code": "extends RefCounted\n\nstatic func gcd(a: int, b: int) -> int:\n    while b != 0:\n        var temp = b\n        b = a % b\n        a = temp\n    return a\n\nstatic func gcd_list(nums: Array) -> int:\n    if nums.is_empty():\n        return 0\n    \n    var result = nums[0]\n    for i in range(1, nums.size()):\n        result = gcd(result, nums[i])\n    \n    return result\n",
+   "steps": 2,
+   "searches": 0,
+   "trace": [
+    "compile_error",
+    "ok"
+   ],
+   "last_feedback": "No pasa (compile_error):\nSCRIPT ERROR: Parse Error: Standalone lambdas cannot be accessed. Consider assigning it to a variable.\n   at: GDScript::reload (res://sol.gd:7)\nERROR: Failed to load script \"res://sol.gd\" with error \"Parse error\".\n   at: load (modules/gdscript/gdscript_resource_format.cpp:46)\nSCRIPT ERROR: Invalid call. Nonexistent function 'gcd_list' in base 'GDScript'.\n   at: _init (res://main.gd:5)\n",
+   "tokens": 218,
+   "gen_s": 6.0
+  },
+  {
+   "lang": "gdscript",
+   "task": "is_palindrome",
+   "ok": false,
+   "state": "ok",
+   "fails": [
+    "is_palindrome(\"A man, a plan, a canal: Panama\") -> obtenido false, esperado true"
+   ],
+   "code": "extends RefCounted\n\nstatic func is_palindrome(s: String) -> bool:\n    var cleaned = s.to_lower().replace(\" \", \"\").replace(\".\", \"\").replace(\",\", \"\").replace(\"!\", \"\").replace(\"?\", \"\")\n    cleaned = cleaned.reverse()\n    return cleaned == cleaned.reverse()\n",
+   "steps": 2,
+   "searches": 0,
+   "trace": [
+    "compile_error",
+    "ok"
+   ],
+   "last_feedback": "No pasa (compile_error):\nSCRIPT ERROR: Parse Error: Cannot find member \"reversed\" in base \"String\".\n   at: GDScript::reload (res://sol.gd:4)\nSCRIPT ERROR: Parse Error: Function \"reversed()\" not found in base String.\n   at: GDScript::reload (res://sol.gd:4)\nERROR: Failed to load script \"res://sol.gd\" with error \"Parse error\".\n   at: load (modules/gdscript/gdscript_resource_format.cpp:46)\nSCRIPT ERROR: Invalid call. Nonexistent function 'is_palindrome' in base 'GDScript'.\n   at: _init (res://main.gd:5)\n\nPistas de la documentación oficial:\n`String` no tiene `reversed`. Miembros reales parecidos: reverse, erase, remove_chars, remove_char, replace_chars, repeat. Firmas: String.reverse; String.erase; String.remove_chars\n",
+   "tokens": 126,
+   "gen_s": 6.0
+  },
+  {
+   "lang": "gdscript",
+   "task": "top_words",
+   "ok": false,
+   "state": "compile_error",
+   "fails": [
+    "top_words(\"a b a c b a\", 2) -> obtenido (sin salida), esperado [\"a\",\"b\"]",
+    "top_words(\"Hola hola, mundo!\", 1) -> obtenido (sin salida), esperado [\"hola\"]",
+    "top_words(\"x y z\", 5) -> obtenido (sin salida), esperado [\"x\",\"y\",\"z\"]"
+   ],
+   "code": "extends RefCounted\n\nstatic func top_words(text: String, n: int) -> Array:\n    var word_count = {}\n    var words = text.split(\" \")\n    \n    for word in words:\n        word = word.strip_edges().lower()\n        if word.isalnum():\n            word_count[word] = (word_count[word] or 0) + 1\n    \n    var sorted_words = word_count.keys().sort_custom(func(a, b):\n        var count_a = word_count[a]\n        var count_b = word_count[b]\n        if count_a == count_b:\n            return a.locale_compare(b)\n        return count_b - count_a\n    )\n    \n    return sorted_words[0:n]\n",
+   "steps": 5,
+   "searches": 0,
+   "trace": [
+    "compile_error",
+    "compile_error",
+    "compile_error",
+    "compile_error",
+    "compile_error"
+   ],
+   "last_feedback": "No pasa (compile_error):\nSCRIPT ERROR: Parse Error: Expected \"]\" after subscription index.\n   at: GDScript::reload (res://sol.gd:20)\nERROR: Failed to load script \"res://sol.gd\" with error \"Parse error\".\n   at: load (modules/gdscript/gdscript_resource_format.cpp:46)\nSCRIPT ERROR: Invalid call. Nonexistent function 'top_words' in base 'GDScript'.\n   at: _init (res://main.gd:5)\n",
+   "tokens": 1369,
+   "gen_s": 22.4
+  }
+ ]
+}

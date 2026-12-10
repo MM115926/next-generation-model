@@ -1,0 +1,218 @@
+{
+ "resumen": {
+  "cond": "full",
+  "total": "11/12",
+  "por_lenguaje": {
+   "python": "1/1",
+   "javascript": "1/1",
+   "rust": "2/2",
+   "csharp": "2/3",
+   "gdscript": "5/5"
+  },
+  "tokens": 3197,
+  "workers": 4,
+  "wall_s": 121
+ },
+ "filas": [
+  {
+   "lang": "python",
+   "task": "top_words",
+   "ok": true,
+   "state": "ok",
+   "fails": [],
+   "code": "import re\nfrom collections import Counter\n\ndef top_words(text: str, n: int) -> list[str]:\n    # Extraer palabras usando solo letras a-z (case insensitive)\n    words = re.findall(r'[a-zA-Z]+', text.lower())\n    \n    # Contar frecuencias\n    word_count = Counter(words)\n    \n    # Ordenar por frecuencia (descendente) y luego alfabéticamente\n    sorted_words = sorted(word_count.items(), key=lambda x: (-x[1], x[0]))\n    \n    # Tomar las n palabras más frecuentes\n    result = [word for word, count in sorted_words[:n]]\n    \n    return result\n",
+   "steps": 1,
+   "searches": 0,
+   "trace": [
+    "ok"
+   ],
+   "last_feedback": "",
+   "tokens": 147,
+   "gen_s": 18.2
+  },
+  {
+   "lang": "javascript",
+   "task": "caesar",
+   "ok": true,
+   "state": "ok",
+   "fails": [],
+   "code": "function caesar(s, shift) {\n    let result = '';\n    \n    for (let i = 0; i < s.length; i++) {\n        let char = s[i];\n        \n        if (char >= 'a' && char <= 'z') {\n            // Manejar minúsculas\n            let code = char.charCodeAt(0) - 'a'.charCodeAt(0);\n            let shifted = (code + shift) % 26;\n            // Asegurar que el resultado sea positivo\n            shifted = (shifted + 26) % 26;\n            result += String.fromCharCode(shifted + 'a'.charCodeAt(0));\n        } else if (char >= 'A' && char <= 'Z') {\n            // Manejar mayúsculas\n            let code = char.charCodeAt(0) - 'A'.charCodeAt(0);\n            let shifted = (code + shift) % 26;\n            // Asegurar que el resultado sea positivo\n            shifted = (shifted + 26) % 26;\n            result += String.fromCharCode(shifted + 'A'.charCodeAt(0));\n        } else {\n            // No es una letra, mantener el carácter original\n            result += char;\n        }\n    }\n    \n    return result;\n}\n",
+   "steps": 1,
+   "searches": 0,
+   "trace": [
+    "ok"
+   ],
+   "last_feedback": "",
+   "tokens": 277,
+   "gen_s": 13.7
+  },
+  {
+   "lang": "rust",
+   "task": "caesar",
+   "ok": true,
+   "state": "ok",
+   "fails": [],
+   "code": "fn caesar(s: &str, shift: i64) -> String {\n    s.chars()\n        .map(|c| {\n            if c.is_ascii_alphabetic() {\n                let base = if c.is_ascii_lowercase() { b'a' } else { b'A' };\n                let offset = (c as i64 - base as i64 + shift) % 26;\n                let normalized_offset = (offset + 26) % 26;\n                (base + normalized_offset as u8) as char\n            } else {\n                c\n            }\n        })\n        .collect()\n}\n",
+   "steps": 1,
+   "searches": 0,
+   "trace": [
+    "ok"
+   ],
+   "last_feedback": "",
+   "tokens": 134,
+   "gen_s": 22.2
+  },
+  {
+   "lang": "rust",
+   "task": "top_words",
+   "ok": true,
+   "state": "ok",
+   "fails": [],
+   "code": "use std::collections::HashMap;\n\nfn top_words(text: &str, n: i64) -> Vec<String> {\n    let mut word_count: HashMap<String, i64> = HashMap::new();\n    \n    // Dividir el texto en palabras y contarlas\n    let mut current_word = String::new();\n    \n    for c in text.chars() {\n        if c.is_ascii_alphabetic() {\n            current_word.push(c.to_ascii_lowercase());\n        } else {\n            if !current_word.is_empty() {\n                *word_count.entry(current_word.clone()).or_insert(0) += 1;\n                current_word.clear();\n            }\n        }\n    }\n    \n    // No olvidar la última palabra si el texto no termina con un separador\n    if !current_word.is_empty() {\n        *word_count.entry(current_word).or_insert(0) += 1;\n    }\n    \n    // Convertir a vector y ordenar\n    let mut words: Vec<(String, i64)> = word_count.into_iter().collect();\n    words.sort_by(|a, b| {\n        b.1.cmp(&a.1).then_with(|| a.0.cmp(&b.0))\n    });\n    \n    // Tomar las primeras n palabras\n    words.into_iter()\n        .take(n as usize)\n        .map(|(word, _)| word)\n        .collect()\n}\n",
+   "steps": 1,
+   "searches": 0,
+   "trace": [
+    "ok"
+   ],
+   "last_feedback": "",
+   "tokens": 299,
+   "gen_s": 30.3
+  },
+  {
+   "lang": "csharp",
+   "task": "caesar",
+   "ok": true,
+   "state": "ok",
+   "fails": [],
+   "code": "using System;\nusing System.Text;\n\npublic static class Solution\n{\n    public static string Caesar(string s, int shift)\n    {\n        StringBuilder result = new StringBuilder();\n        \n        foreach (char c in s)\n        {\n            if (char.IsLower(c))\n            {\n                // Para minúsculas (a-z)\n                int shifted = (c - 'a' + shift) % 26;\n                shifted = (shifted + 26) % 26; // Asegura que sea positivo\n                result.Append((char)('a' + shifted));\n            }\n            else if (char.IsUpper(c))\n            {\n                // Para mayúsculas (A-Z)\n                int shifted = (c - 'A' + shift) % 26;\n                shifted = (shifted + 26) % 26; // Asegura que sea positivo\n                result.Append((char)('A' + shifted));\n            }\n            else\n            {\n                // Otros caracteres no cambian\n                result.Append(c);\n            }\n        }\n        \n        return result.ToString();\n    }\n}\n",
+   "steps": 1,
+   "searches": 0,
+   "trace": [
+    "ok"
+   ],
+   "last_feedback": "",
+   "tokens": 239,
+   "gen_s": 22.9
+  },
+  {
+   "lang": "csharp",
+   "task": "snap_to_grid",
+   "ok": false,
+   "state": "ok",
+   "fails": [
+    "snap_to_grid([4, 6], 8.0) -> obtenido 0.000,8.000, esperado 8.000,8.000"
+   ],
+   "code": "using Godot;\n\npublic static class Solution\n{\n    public static Vector2 SnapToGrid(Vector2 v, float cell)\n    {\n        return new Vector2(\n            Mathf.Round(v.X / cell) * cell,\n            Mathf.Round(v.Y / cell) * cell\n        );\n    }\n}\n",
+   "steps": 5,
+   "searches": 0,
+   "trace": [
+    "ok",
+    "ok",
+    "ok",
+    "ok",
+    "ok"
+   ],
+   "last_feedback": "No pasa (ok):\nsnap_to_grid([4, 6], 8.0) -> obtenido 0.000,8.000, esperado 8.000,8.000\n\nTu código es idéntico al intento anterior; cambia el enfoque.\n",
+   "tokens": 330,
+   "gen_s": 63.8
+  },
+  {
+   "lang": "csharp",
+   "task": "top_words",
+   "ok": true,
+   "state": "ok",
+   "fails": [],
+   "code": "using System;\nusing System.Collections.Generic;\nusing System.Linq;\n\npublic static class Solution\n{\n    public static List<string> TopWords(string text, int n)\n    {\n        if (string.IsNullOrEmpty(text) || n <= 0)\n            return new List<string>();\n\n        // Dictionary para contar frecuencias\n        Dictionary<string, int> wordCount = new Dictionary<string, int>();\n\n        // Extraer palabras (solo letras a-z, sin distinguir mayúsculas)\n        string[] words = text.Split(new char[] { ' ', '\\t', '\\n', '\\r', ',', '.', '!', '?', ';', ':', '\"', '\\'', '(', ')', '[', ']', '{', '}' }, \n                                   StringSplitOptions.RemoveEmptyEntries);\n\n        foreach (string word in words)\n        {\n            // Solo procesar palabras que contengan letras\n            if (word.Any(char.IsLetter))\n            {\n                string lowerWord = word.ToLower();\n                if (wordCount.ContainsKey(lowerWord))\n                    wordCount[lowerWord]++;\n                else\n                    wordCount[lowerWord] = 1;\n            }\n        }\n\n        // Ordenar por frecuencia descendente y luego alfabéticamente\n        var sortedWords = wordCount\n            .OrderByDescending(pair => pair.Value)\n            .ThenBy(pair => pair.Key)\n            .Take(n)\n            .Select(pair => pair.Key)\n            .ToList();\n\n        return sortedWords;\n    }\n}\n",
+   "steps": 1,
+   "searches": 0,
+   "trace": [
+    "ok"
+   ],
+   "last_feedback": "",
+   "tokens": 298,
+   "gen_s": 24.5
+  },
+  {
+   "lang": "gdscript",
+   "task": "caesar",
+   "ok": true,
+   "state": "ok",
+   "fails": [],
+   "code": "extends RefCounted\n\nstatic func caesar(s: String, shift: int) -> String:\n    var result = \"\"\n    for i in range(s.length()):\n        var c = s[i]\n        if c >= \"a\" and c <= \"z\":\n            var base = ord(\"a\")\n            var offset = ord(c) - base\n            var new_offset = posmod(offset + shift, 26)\n            result += String.chr(base + new_offset)\n        elif c >= \"A\" and c <= \"Z\":\n            var base = ord(\"A\")\n            var offset = ord(c) - base\n            var new_offset = posmod(offset + shift, 26)\n            result += String.chr(base + new_offset)\n        else:\n            result += c\n    return result\n",
+   "steps": 2,
+   "searches": 0,
+   "trace": [
+    "compile_error",
+    "ok"
+   ],
+   "last_feedback": "No pasa (compile_error):\nSCRIPT ERROR: Parse Error: Function \"chr()\" not found in base self.\n   at: GDScript::reload (res://sol.gd:11)\nSCRIPT ERROR: Parse Error: Function \"chr()\" not found in base self.\n   at: GDScript::reload (res://sol.gd:16)\nERROR: Failed to load script \"res://sol.gd\" with error \"Parse error\".\n   at: load (modules/gdscript/gdscript_resource_format.cpp:46)\nSCRIPT ERROR: Invalid call. Nonexistent function 'caesar' in base 'GDScript'.\n   at: _init (res://main.gd:5)\n\nPistas de la documentación oficial:\n`self.chr` no existe. Documentación relacionada:\n[26000] String.chr  (godot-4.7)\n … print(String.[chr](65))     # Prints \"A\"\n    print(String.[chr](129302)) # Prints \"🤖\" (robot face emoji)\n\nSee also unicode_at(), @GDScript.char(), and @GDScript.ord().\n\n.. rst-class:: classref-item-separator\n\n----\n\n[26101] String.unicode_at  (godot-4.7)\n.. rst-class:: classref-method\n\nint **unicode_at**\\ (\\ at\\: int\\ )  🔗\n\nReturns the character code at position ``at``.\n\nSee also [chr](), @GDScript.char(), and @GDScript.ord().\n\n.. rst-class:: classref-item-separ\n",
+   "tokens": 340,
+   "gen_s": 21.7
+  },
+  {
+   "lang": "gdscript",
+   "task": "is_anagram",
+   "ok": true,
+   "state": "ok",
+   "fails": [],
+   "code": "extends RefCounted\n\nstatic func is_anagram(a: String, b: String) -> bool:\n    # Convertir a minúsculas y eliminar espacios\n    var clean_a = a.to_lower().replace(\" \", \"\")\n    var clean_b = b.to_lower().replace(\" \", \"\")\n    \n    # Si tienen diferente longitud, no pueden ser anagramas\n    if clean_a.length() != clean_b.length():\n        return false\n    \n    # Contar frecuencia de cada carácter\n    var char_count = {}\n    \n    # Contar caracteres en la primera cadena\n    for i in range(clean_a.length()):\n        var char = clean_a[i]\n        if char_count.has(char):\n            char_count[char] += 1\n        else:\n            char_count[char] = 1\n    \n    # Restar conteo de caracteres en la segunda cadena\n    for i in range(clean_b.length()):\n        var char = clean_b[i]\n        if not char_count.has(char):\n            return false\n        char_count[char] -= 1\n        if char_count[char] == 0:\n            char_count.erase(char)\n    \n    # Si todos los conteos son cero, el diccionario debe estar vacío\n    return char_count.is_empty()\n",
+   "steps": 1,
+   "searches": 0,
+   "trace": [
+    "ok"
+   ],
+   "last_feedback": "",
+   "tokens": 264,
+   "gen_s": 21.1
+  },
+  {
+   "lang": "gdscript",
+   "task": "is_palindrome",
+   "ok": true,
+   "state": "ok",
+   "fails": [],
+   "code": "extends RefCounted\n\nstatic func is_palindrome(s: String) -> bool:\n    # Convertir a minúsculas y filtrar solo letras y dígitos\n    var cleaned := \"\"\n    for i in range(s.length()):\n        var char := s[i]\n        var code := char.unicode_at(0)\n        # Verificar si es letra (a-z o A-Z) o dígito (0-9)\n        if (code >= 65 and code <= 90) or (code >= 97 and code <= 122) or (code >= 48 and code <= 57):\n            if code >= 65 and code <= 90:  # Es mayúscula\n                cleaned += char.to_lower()\n            else:\n                cleaned += char\n    \n    # Verificar si es palíndromo\n    var len := cleaned.length()\n    for i in range(len / 2):\n        if cleaned[i] != cleaned[len - 1 - i]:\n            return false\n    \n    return true\n",
+   "steps": 2,
+   "searches": 0,
+   "trace": [
+    "compile_error",
+    "ok"
+   ],
+   "last_feedback": "No pasa (compile_error):\nSCRIPT ERROR: Parse Error: Cannot find member \"is_ascii_lower_case\" in base \"String\".\n   at: GDScript::reload (res://sol.gd:8)\nSCRIPT ERROR: Parse Error: Function \"is_ascii_lower_case()\" not found in base String.\n   at: GDScript::reload (res://sol.gd:8)\nSCRIPT ERROR: Parse Error: Cannot find member \"is_ascii_digit\" in base \"String\".\n   at: GDScript::reload (res://sol.gd:8)\nSCRIPT ERROR: Parse Error: Function \"is_ascii_digit()\" not found in base String.\n   at: GDScript::reload (res://sol.gd:8)\nSCRIPT ERROR: Parse Error: Cannot find member \"is_ascii_upper_case\" in base \"String\".\n   at: GDScript::reload (res://sol.gd:10)\nSCRIPT ERROR: Parse Error: Function \"is_ascii_upper_case()\" not found in base String.\n   at: GDScript::reload (res://sol.gd:10)\nERROR: Failed to load script \"res://sol.gd\" with error \"Parse error\".\n   at: load (modules/gdscript/gdscript_resource_format.cpp:46)\nSCRIPT ERROR: Invalid call. Nonexistent function 'is_palindrome' in base 'GDScript'.\n   at: _init (res://main.gd:5)\n\nPistas de la documentación oficial:\n`String` no tiene `is_ascii_lower_case`. Miembros reales parecidos: to_pascal_case, is_valid_float, to_ascii_buffer, is_absolute_path, is_valid_ascii_identifier, split_floats. Firmas: String.to_pascal_case; String.is_valid_float; String.to_ascii_buffer\n`String` no tiene `is_ascii_digit`. Miembros reales parecidos: is_valid_int, is_valid_ascii_identifier, is_valid_float, is_valid_identifier, to_ascii_buffer, get_base_dir. Firmas: String.is_valid_int; String.is_valid_ascii_identifier; String.is_valid_float\n`String` no tiene `is_ascii_upper_case`. Miembros reales parecidos: to_ascii_buffer, to_pascal_case, is_valid_ip_address, is_absolute_path, to_snake_case, to_camel_case. Firmas: String.to_ascii_buffer; String.to_pascal_case; String.is_valid_ip_address\n",
+   "tokens": 376,
+   "gen_s": 31.2
+  },
+  {
+   "lang": "gdscript",
+   "task": "title_case",
+   "ok": true,
+   "state": "ok",
+   "fails": [],
+   "code": "extends RefCounted\n\nstatic func title_case(s: String) -> String:\n    if s.is_empty():\n        return s\n    \n    var words = s.split(\" \")\n    var result = []\n    \n    for word in words:\n        if word.is_empty():\n            result.append(\"\")\n        else:\n            var first_char = word[0].to_upper()\n            var rest = \"\"\n            if word.length() > 1:\n                rest = word.substr(1).to_lower()\n            result.append(first_char + rest)\n    \n    return \" \".join(result)\n",
+   "steps": 1,
+   "searches": 0,
+   "trace": [
+    "ok"
+   ],
+   "last_feedback": "",
+   "tokens": 118,
+   "gen_s": 10.1
+  },
+  {
+   "lang": "gdscript",
+   "task": "top_words",
+   "ok": true,
+   "state": "ok",
+   "fails": [],
+   "code": "extends RefCounted\n\nstatic func top_words(text: String, n: int) -> Array:\n    if text.is_empty() or n <= 0:\n        return []\n    \n    # Convertir a minúsculas\n    text = text.to_lower()\n    \n    # Extraer palabras (solo letras)\n    var words := []\n    var current_word := \"\"\n    \n    for i in range(text.length()):\n        var char = text[i]\n        if char >= \"a\" and char <= \"z\":\n            current_word += char\n        else:\n            if not current_word.is_empty():\n                words.append(current_word)\n                current_word = \"\"\n    \n    # Añadir la última palabra si existe\n    if not current_word.is_empty():\n        words.append(current_word)\n    \n    # Contar frecuencias\n    var freq_dict := {}\n    for word in words:\n        if freq_dict.has(word):\n            freq_dict[word] += 1\n        else:\n            freq_dict[word] = 1\n    \n    # Convertir a array de pares (frecuencia, palabra)\n    var freq_pairs := []\n    for word in freq_dict.keys():\n        freq_pairs.append([freq_dict[word], word])\n    \n    # Ordenar por frecuencia descendente y luego alfabéticamente\n    freq_pairs.sort_custom(func(a, b):\n        if a[0] != b[0]:\n            return a[0] > b[0]  # Más frecuentes primero\n        else:\n            return a[1] < b[1]  # Alfabético\n    )\n    \n    # Tomar las primeras n palabras\n    var result := []\n    for i in range(min(n, freq_pairs.size())):\n        result.append(freq_pairs[i][1])\n    \n    return result\n",
+   "steps": 1,
+   "searches": 0,
+   "trace": [
+    "ok"
+   ],
+   "last_feedback": "",
+   "tokens": 375,
+   "gen_s": 15.5
+  }
+ ]
+}
