@@ -28,6 +28,9 @@ written in Spanish gave 156/156 for the MoE and 144/156 for the 7B harness, so t
 differences of a few tasks are within run-to-run variation. Through the gatekeeper the patched MoE answered at about
 116 tok/s with a 16384-token context and 102 tok/s with 32768 (two short requests each).
 
+A later check with other prompts, two alternated rounds of 1500 tokens each, gave 95 tok/s with the official binary,
+97 with the unpatched own build and 129 with the patched one.
+
 Figures come from a single machine and a single pass per configuration (noise around ±5 %). Eco-mode numbers are in
 `docs/STATUS.md`.
 
@@ -54,12 +57,16 @@ limit, while the official binary does not. Build steps are in `patches/README.md
 
 - Python 3.12.
 - llama.cpp (build b13145 with CUDA) in `tools/llama/`. Not included.
+- Optional: the patched `llama-server` in `tools/llama_moe/` (build steps in `patches/README.md`). `serve.py --moe`
+  uses it when present and the official one otherwise.
 - GGUF models are read from Ollama's blobs: `ollama pull qwen2.5-coder:7b`, `qwen2.5-coder:0.5b` and `qwen3-coder:30b`.
-- To evaluate each language you need Node, Rust, .NET, Godot 4.7 (.NET) and Chrome, depending on what you use.
+- To evaluate each language you need Node, Rust, the .NET 9 SDK, Godot 4.7 (.NET) and Chrome, depending on what you use.
+  C# needs no Godot install: the first run downloads the `GodotSharp` package from NuGet.
 - Optional environment variables: `NGM_GODOT` (Godot console executable), `NGM_GODOT_DIR` (Godot .NET folder that
   contains `GodotSharp/`), `NGM_CHROME`.
 
-A from-scratch install on another machine has not been tested.
+A fresh clone was checked with `validate_harness.py` on the same machine; a from-scratch install on another machine
+has not been tested.
 
 ## Usage
 

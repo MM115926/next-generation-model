@@ -17,7 +17,21 @@ import threading
 
 ROOT = pathlib.Path(__file__).resolve().parent.parent
 GODOT = pathlib.Path(os.environ.get("NGM_GODOT") or shutil.which("godot") or "godot")  # Godot 4.7 (.NET) console executable; NGM_GODOT to set the path
-CS_DIR = ROOT / "tools" / "cs_run"
+# the C# project is written on demand, so a fresh clone needs only the .NET 9 SDK (GodotSharp comes from NuGet)
+CSPROJ = """<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <OutputType>Exe</OutputType>
+    <TargetFramework>net9.0</TargetFramework>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <Nullable>disable</Nullable>
+    <InvariantGlobalization>true</InvariantGlobalization>
+    <TieredPGO>false</TieredPGO>
+  </PropertyGroup>
+  <ItemGroup>
+    <PackageReference Include="GodotSharp" Version="4.7.0" />
+  </ItemGroup>
+</Project>
+"""
 LANGS = ("python", "javascript", "rust", "csharp", "gdscript")
 FENCE = {"python": "python", "javascript": "javascript", "rust": "rust", "csharp": "csharp", "gdscript": "gdscript"}
 
@@ -456,9 +470,11 @@ def cs_dir():
     d = getattr(_tl, "cs", None)
     if d is None:
         d = ROOT / "tools" / f"cs_run_{threading.get_ident()}"
-        if not d.exists():
-            d.mkdir(parents=True)
-            shutil.copy(CS_DIR / "cs_run.csproj", d)
+        d.mkdir(parents=True, exist_ok=True)
+        project = d / "cs_run.csproj"
+        if not project.exists() or project.read_text(encoding="utf-8") != CSPROJ:
+            project.write_text(CSPROJ, encoding="utf-8")
+            (d / "obj" / "project.assets.json").unlink(missing_ok=True)  # restore again
         _tl.cs = d
     return d
 
