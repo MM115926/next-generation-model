@@ -1,0 +1,2618 @@
+{
+ "summary": {
+  "cond": "full",
+  "total": "142/156",
+  "by_language": {
+   "python": "25/26",
+   "javascript": "25/26",
+   "rust": "25/26",
+   "csharp": "36/39",
+   "gdscript": "31/39"
+  },
+  "tokens": 19525,
+  "workers": 4,
+  "wall_s": 496
+ },
+ "rows": [
+  {
+   "lang": "python",
+   "task": "balanced",
+   "ok": true,
+   "state": "ok",
+   "fails": [],
+   "code": "def balanced(s: str) -> bool:\n    stack = []\n    mapping = {\")\": \"(\", \"]\": \"[\", \"}\": \"{\"}\n    \n    for char in s:\n        if char in mapping.values():\n            stack.append(char)\n        elif char in mapping:\n            if not stack or mapping[char] != stack.pop():\n                return False\n    \n    return not stack\n",
+   "steps": 1,
+   "searches": 0,
+   "trace": [
+    "ok"
+   ],
+   "last_feedback": "",
+   "tokens": 80,
+   "gen_s": 3.6
+  },
+  {
+   "lang": "python",
+   "task": "caesar",
+   "ok": true,
+   "state": "ok",
+   "fails": [],
+   "code": "def caesar(s: str, shift: int) -> str:\n    result = []\n    for char in s:\n        if 'a' <= char <= 'z':\n            result.append(chr((ord(char) - ord('a') + shift) % 26 + ord('a')))\n        elif 'A' <= char <= 'Z':\n            result.append(chr((ord(char) - ord('A') + shift) % 26 + ord('A')))\n        else:\n            result.append(char)\n    return ''.join(result)\n",
+   "steps": 1,
+   "searches": 0,
+   "trace": [
+    "ok"
+   ],
+   "last_feedback": "",
+   "tokens": 115,
+   "gen_s": 2.8
+  },
+  {
+   "lang": "python",
+   "task": "chunk_list",
+   "ok": true,
+   "state": "ok",
+   "fails": [],
+   "code": "def chunk_list(nums: list[int], size: int) -> list[list[int]]:\n    return [nums[i:i + size] for i in range(0, len(nums), size)]\n",
+   "steps": 1,
+   "searches": 0,
+   "trace": [
+    "ok"
+   ],
+   "last_feedback": "",
+   "tokens": 43,
+   "gen_s": 2.5
+  },
+  {
+   "lang": "python",
+   "task": "common_prefix",
+   "ok": true,
+   "state": "ok",
+   "fails": [],
+   "code": "def common_prefix(a: str, b: str) -> str:\n    min_length = min(len(a), len(b))\n    for i in range(min_length):\n        if a[i] != b[i]:\n            return a[:i]\n    return a[:min_length]\n",
+   "steps": 1,
+   "searches": 0,
+   "trace": [
+    "ok"
+   ],
+   "last_feedback": "",
+   "tokens": 60,
+   "gen_s": 2.6
+  },
+  {
+   "lang": "python",
+   "task": "count_char",
+   "ok": true,
+   "state": "ok",
+   "fails": [],
+   "code": "def count_char(s: str, c: str) -> int:\n    return s.count(c)\n",
+   "steps": 1,
+   "searches": 0,
+   "trace": [
+    "ok"
+   ],
+   "last_feedback": "",
+   "tokens": 25,
+   "gen_s": 2.2
+  },
+  {
+   "lang": "python",
+   "task": "count_vowels",
+   "ok": true,
+   "state": "ok",
+   "fails": [],
+   "code": "def count_vowels(s: str) -> int:\n    vowels = \"aeiou\"\n    return sum(1 for char in s.lower() if char in vowels)\n",
+   "steps": 1,
+   "searches": 0,
+   "trace": [
+    "ok"
+   ],
+   "last_feedback": "",
+   "tokens": 40,
+   "gen_s": 2.4
+  },
+  {
+   "lang": "python",
+   "task": "dedupe_sorted",
+   "ok": true,
+   "state": "ok",
+   "fails": [],
+   "code": "def dedupe_sorted(nums: list[int]) -> list[int]:\n    return sorted(set(nums))\n",
+   "steps": 1,
+   "searches": 0,
+   "trace": [
+    "ok"
+   ],
+   "last_feedback": "",
+   "tokens": 24,
+   "gen_s": 3.0
+  },
+  {
+   "lang": "python",
+   "task": "digit_sum",
+   "ok": true,
+   "state": "ok",
+   "fails": [],
+   "code": "def digit_sum(n: int) -> int:\n    return sum(int(digit) for digit in str(n))\n",
+   "steps": 1,
+   "searches": 0,
+   "trace": [
+    "ok"
+   ],
+   "last_feedback": "",
+   "tokens": 28,
+   "gen_s": 2.3
+  },
+  {
+   "lang": "python",
+   "task": "fib",
+   "ok": true,
+   "state": "ok",
+   "fails": [],
+   "code": "def fib(n: int) -> int:\n    if n == 0:\n        return 0\n    elif n == 1:\n        return 1\n    else:\n        a, b = 0, 1\n        for _ in range(2, n + 1):\n            a, b = b, a + b\n        return b\n",
+   "steps": 1,
+   "searches": 0,
+   "trace": [
+    "ok"
+   ],
+   "last_feedback": "",
+   "tokens": 80,
+   "gen_s": 2.5
+  },
+  {
+   "lang": "python",
+   "task": "fizzbuzz",
+   "ok": true,
+   "state": "ok",
+   "fails": [],
+   "code": "def fizzbuzz(n: int) -> list[str]:\n    return ['Fizz' * (not i % 3) + 'Buzz' * (not i % 5) or str(i) for i in range(1, n + 1)]\n",
+   "steps": 1,
+   "searches": 0,
+   "trace": [
+    "ok"
+   ],
+   "last_feedback": "",
+   "tokens": 57,
+   "gen_s": 4.6
+  },
+  {
+   "lang": "python",
+   "task": "gcd_list",
+   "ok": true,
+   "state": "ok",
+   "fails": [],
+   "code": "from math import gcd\nfrom functools import reduce\n\ndef gcd_list(nums: list[int]) -> int:\n    if not nums:\n        return 0\n    return reduce(gcd, nums)\n",
+   "steps": 1,
+   "searches": 0,
+   "trace": [
+    "ok"
+   ],
+   "last_feedback": "",
+   "tokens": 44,
+   "gen_s": 3.7
+  },
+  {
+   "lang": "python",
+   "task": "is_anagram",
+   "ok": true,
+   "state": "ok",
+   "fails": [],
+   "code": "def is_anagram(a: str, b: str) -> bool:\n    return sorted(a.lower().replace(\" \", \"\")) == sorted(b.lower().replace(\" \", \"\"))\n",
+   "steps": 1,
+   "searches": 0,
+   "trace": [
+    "ok"
+   ],
+   "last_feedback": "",
+   "tokens": 40,
+   "gen_s": 2.4
+  },
+  {
+   "lang": "python",
+   "task": "is_palindrome",
+   "ok": true,
+   "state": "ok",
+   "fails": [],
+   "code": "def is_palindrome(s: str) -> bool:\n    filtered_chars = [char.lower() for char in s if char.isalnum()]\n    return filtered_chars == filtered_chars[::-1]\n",
+   "steps": 1,
+   "searches": 0,
+   "trace": [
+    "ok"
+   ],
+   "last_feedback": "",
+   "tokens": 43,
+   "gen_s": 3.3
+  },
+  {
+   "lang": "python",
+   "task": "is_prime",
+   "ok": true,
+   "state": "ok",
+   "fails": [],
+   "code": "def is_prime(n: int) -> bool:\n    if n < 2:\n        return False\n    for i in range(2, int(n**0.5) + 1):\n        if n % i == 0:\n            return False\n    return True\n",
+   "steps": 1,
+   "searches": 0,
+   "trace": [
+    "ok"
+   ],
+   "last_feedback": "",
+   "tokens": 62,
+   "gen_s": 2.4
+  },
+  {
+   "lang": "python",
+   "task": "max_subarray",
+   "ok": true,
+   "state": "ok",
+   "fails": [],
+   "code": "def max_subarray(nums: list[int]) -> int:\n    if not nums:\n        return 0\n    \n    max_current = max_global = nums[0]\n    for num in nums[1:]:\n        max_current = max(num, max_current + num)\n        if max_current > max_global:\n            max_global = max_current\n    \n    return max_global\n",
+   "steps": 1,
+   "searches": 0,
+   "trace": [
+    "ok"
+   ],
+   "last_feedback": "",
+   "tokens": 78,
+   "gen_s": 2.8
+  },
+  {
+   "lang": "python",
+   "task": "merge_intervals",
+   "ok": true,
+   "state": "ok",
+   "fails": [],
+   "code": "def merge_intervals(iv: list[list[int]]) -> list[list[int]]:\n    if not iv:\n        return []\n    \n    iv.sort(key=lambda x: x[0])\n    merged = [iv[0]]\n    \n    for current in iv[1:]:\n        last_merged = merged[-1]\n        if current[0] <= last_merged[1]:\n            merged[-1] = [last_merged[0], max(last_merged[1], current[1])]\n        else:\n            merged.append(current)\n    \n    return merged\n",
+   "steps": 1,
+   "searches": 0,
+   "trace": [
+    "ok"
+   ],
+   "last_feedback": "",
+   "tokens": 111,
+   "gen_s": 3.0
+  },
+  {
+   "lang": "python",
+   "task": "middle",
+   "ok": true,
+   "state": "ok",
+   "fails": [],
+   "code": "def middle(nums: list[int]) -> int:\n    if not nums:\n        return 0\n    nums.sort()\n    return nums[len(nums) // 2]\n",
+   "steps": 1,
+   "searches": 0,
+   "trace": [
+    "ok"
+   ],
+   "last_feedback": "",
+   "tokens": 39,
+   "gen_s": 2.3
+  },
+  {
+   "lang": "python",
+   "task": "pascal_row",
+   "ok": true,
+   "state": "ok",
+   "fails": [],
+   "code": "def pascal_row(n: int) -> list[int]:\n    if n == 0:\n        return [1]\n    row = [1]\n    for i in range(1, n + 1):\n        row.append(row[i - 1] * (n - i + 1) // i)\n    return row\n",
+   "steps": 1,
+   "searches": 0,
+   "trace": [
+    "ok"
+   ],
+   "last_feedback": "",
+   "tokens": 73,
+   "gen_s": 2.7
+  },
+  {
+   "lang": "python",
+   "task": "reverse_words",
+   "ok": true,
+   "state": "ok",
+   "fails": [],
+   "code": "def reverse_words(s: str) -> str:\n    return ' '.join(s.split()[::-1])\n",
+   "steps": 1,
+   "searches": 0,
+   "trace": [
+    "ok"
+   ],
+   "last_feedback": "",
+   "tokens": 26,
+   "gen_s": 2.3
+  },
+  {
+   "lang": "python",
+   "task": "roman_to_int",
+   "ok": true,
+   "state": "ok",
+   "fails": [],
+   "code": "def roman_to_int(s: str) -> int:\n    roman_map = {\n        'I': 1, 'V': 5, 'X': 10, 'L': 50,\n        'C': 100, 'D': 500, 'M': 1000\n    }\n    total = 0\n    prev_value = 0\n    for char in reversed(s):\n        value = roman_map[char]\n        if value < prev_value:\n            total -= value\n        else:\n            total += value\n        prev_value = value\n    return total\n",
+   "steps": 1,
+   "searches": 0,
+   "trace": [
+    "ok"
+   ],
+   "last_feedback": "",
+   "tokens": 133,
+   "gen_s": 3.6
+  },
+  {
+   "lang": "python",
+   "task": "rotate_list",
+   "ok": true,
+   "state": "ok",
+   "fails": [],
+   "code": "def rotate_list(nums: list[int], k: int) -> list[int]:\n    if not nums:\n        return []\n    n = len(nums)\n    k = k % n  # Handle rotations larger than the length of the list\n    if k < 0:\n        k = n + k  # Convert negative rotation to positive equivalent\n    return nums[-k:] + nums[:-k]\n",
+   "steps": 1,
+   "searches": 0,
+   "trace": [
+    "ok"
+   ],
+   "last_feedback": "",
+   "tokens": 86,
+   "gen_s": 3.2
+  },
+  {
+   "lang": "python",
+   "task": "second_largest",
+   "ok": true,
+   "state": "ok",
+   "fails": [],
+   "code": "def second_largest(nums: list[int]) -> int:\n    unique_nums = set(nums)\n    if len(unique_nums) < 2:\n        return -1\n    sorted_nums = sorted(unique_nums, reverse=True)\n    return sorted_nums[1]\n",
+   "steps": 1,
+   "searches": 0,
+   "trace": [
+    "ok"
+   ],
+   "last_feedback": "",
+   "tokens": 57,
+   "gen_s": 2.5
+  },
+  {
+   "lang": "python",
+   "task": "title_case",
+   "ok": true,
+   "state": "ok",
+   "fails": [],
+   "code": "def title_case(s: str) -> str:\n    return ' '.join(word.capitalize() for word in s.split())\n",
+   "steps": 1,
+   "searches": 0,
+   "trace": [
+    "ok"
+   ],
+   "last_feedback": "",
+   "tokens": 29,
+   "gen_s": 2.3
+  },
+  {
+   "lang": "python",
+   "task": "to_binary",
+   "ok": true,
+   "state": "ok",
+   "fails": [],
+   "code": "def to_binary(n: int) -> str:\n    return bin(n)[2:]\n",
+   "steps": 1,
+   "searches": 0,
+   "trace": [
+    "ok"
+   ],
+   "last_feedback": "",
+   "tokens": 22,
+   "gen_s": 2.2
+  },
+  {
+   "lang": "python",
+   "task": "top_words",
+   "ok": false,
+   "state": "ok",
+   "fails": [
+    "top_words(\"b b a a c\", 3) -> got [\"b\",\"a\",\"c\"], expected [\"a\",\"b\",\"c\"]"
+   ],
+   "code": "import re\nfrom collections import Counter\n\ndef top_words(text: str, n: int) -> list[str]:\n    words = re.findall(r'\\b[a-z]+\\b', text.lower())\n    word_counts = Counter(words)\n    return [word for word, _ in word_counts.most_common(n)]\n",
+   "steps": 1,
+   "searches": 0,
+   "trace": [
+    "ok"
+   ],
+   "last_feedback": "",
+   "tokens": 67,
+   "gen_s": 4.0
+  },
+  {
+   "lang": "python",
+   "task": "two_sum",
+   "ok": true,
+   "state": "ok",
+   "fails": [],
+   "code": "def two_sum(nums: list[int], target: int) -> list[int]:\n    num_to_index = {}\n    for i, num in enumerate(nums):\n        complement = target - num\n        if complement in num_to_index:\n            return [num_to_index[complement], i]\n        num_to_index[num] = i\n    return []\n",
+   "steps": 1,
+   "searches": 0,
+   "trace": [
+    "ok"
+   ],
+   "last_feedback": "",
+   "tokens": 75,
+   "gen_s": 2.9
+  },
+  {
+   "lang": "javascript",
+   "task": "balanced",
+   "ok": true,
+   "state": "ok",
+   "fails": [],
+   "code": "function balanced(s) {\n  const stack = [];\n  const pairs = { ')': '(', ']': '[', '}': '{' };\n\n  for (let char of s) {\n    if (Object.values(pairs).includes(char)) {\n      stack.push(char);\n    } else if (Object.keys(pairs).includes(char)) {\n      if (stack.length === 0 || stack.pop() !== pairs[char]) {\n        return false;\n      }\n    }\n  }\n\n  return stack.length === 0;\n}\n",
+   "steps": 2,
+   "searches": 0,
+   "trace": [
+    "ok",
+    "ok"
+   ],
+   "last_feedback": "It does not pass (ok):\nbalanced(\"([]){}\") -> got ERROR TypeError, expected true\nbalanced(\"(]\") -> got ERROR TypeError, expected false\n",
+   "tokens": 211,
+   "gen_s": 6.5
+  },
+  {
+   "lang": "javascript",
+   "task": "caesar",
+   "ok": false,
+   "state": "ok",
+   "fails": [
+    "caesar(\"Attack at dawn\", -30) -> got \"=pp]_g ]p `]sj\", expected \"Wppwyg wp zwsj\""
+   ],
+   "code": "function caesar(s, shift) {\n  return s.split('').map(c => {\n    if (c >= 'a' && c <= 'z') {\n      return String.fromCharCode((c.charCodeAt(0) - 'a'.charCodeAt(0) + shift + 26) % 26 + 'a'.charCodeAt(0));\n    } else if (c >= 'A' && c <= 'Z') {\n      return String.fromCharCode((c.charCodeAt(0) - 'A'.charCodeAt(0) + shift + 26) % 26 + 'A'.charCodeAt(0));\n    }\n    return c;\n  }).join('');\n}\n",
+   "steps": 1,
+   "searches": 0,
+   "trace": [
+    "ok"
+   ],
+   "last_feedback": "",
+   "tokens": 143,
+   "gen_s": 3.0
+  },
+  {
+   "lang": "javascript",
+   "task": "chunk_list",
+   "ok": true,
+   "state": "ok",
+   "fails": [],
+   "code": "function chunk_list(nums, size) {\n  if (size < 1) throw new Error(\"Size must be at least 1\");\n  let result = [];\n  for (let i = 0; i < nums.length; i += size) {\n    result.push(nums.slice(i, i + size));\n  }\n  return result;\n}\n",
+   "steps": 1,
+   "searches": 0,
+   "trace": [
+    "ok"
+   ],
+   "last_feedback": "",
+   "tokens": 75,
+   "gen_s": 3.4
+  },
+  {
+   "lang": "javascript",
+   "task": "common_prefix",
+   "ok": true,
+   "state": "ok",
+   "fails": [],
+   "code": "function common_prefix(a, b) {\n  let minLength = Math.min(a.length, b.length);\n  for (let i = 0; i < minLength; i++) {\n    if (a[i] !== b[i]) {\n      return a.substring(0, i);\n    }\n  }\n  return a.substring(0, minLength);\n}\n",
+   "steps": 1,
+   "searches": 0,
+   "trace": [
+    "ok"
+   ],
+   "last_feedback": "",
+   "tokens": 75,
+   "gen_s": 2.7
+  },
+  {
+   "lang": "javascript",
+   "task": "count_char",
+   "ok": true,
+   "state": "ok",
+   "fails": [],
+   "code": "function count_char(s, c) {\n  return s.split('').filter(char => char === c).length;\n}\n",
+   "steps": 1,
+   "searches": 0,
+   "trace": [
+    "ok"
+   ],
+   "last_feedback": "",
+   "tokens": 28,
+   "gen_s": 2.3
+  },
+  {
+   "lang": "javascript",
+   "task": "count_vowels",
+   "ok": true,
+   "state": "ok",
+   "fails": [],
+   "code": "function count_vowels(s) {\n  const vowels = 'aeiou';\n  let count = 0;\n  for (let i = 0; i < s.length; i++) {\n    if (vowels.includes(s[i].toLowerCase())) {\n      count++;\n    }\n  }\n  return count;\n}\n",
+   "steps": 1,
+   "searches": 0,
+   "trace": [
+    "ok"
+   ],
+   "last_feedback": "",
+   "tokens": 70,
+   "gen_s": 3.0
+  },
+  {
+   "lang": "javascript",
+   "task": "dedupe_sorted",
+   "ok": true,
+   "state": "ok",
+   "fails": [],
+   "code": "function dedupe_sorted(nums) {\n  return Array.from(new Set(nums)).sort((a, b) => a - b);\n}\n",
+   "steps": 1,
+   "searches": 0,
+   "trace": [
+    "ok"
+   ],
+   "last_feedback": "",
+   "tokens": 32,
+   "gen_s": 2.3
+  },
+  {
+   "lang": "javascript",
+   "task": "digit_sum",
+   "ok": true,
+   "state": "ok",
+   "fails": [],
+   "code": "function digit_sum(n) {\n  return n.toString().split('').reduce((sum, digit) => sum + parseInt(digit, 10), 0);\n}\n",
+   "steps": 1,
+   "searches": 0,
+   "trace": [
+    "ok"
+   ],
+   "last_feedback": "",
+   "tokens": 39,
+   "gen_s": 3.1
+  },
+  {
+   "lang": "javascript",
+   "task": "fib",
+   "ok": true,
+   "state": "ok",
+   "fails": [],
+   "code": "function fib(n) {\n  if (n <= 1) return n;\n  let a = 0, b = 1, temp;\n  for (let i = 2; i <= n; i++) {\n    temp = a + b;\n    a = b;\n    b = temp;\n  }\n  return b;\n}\n",
+   "steps": 1,
+   "searches": 0,
+   "trace": [
+    "ok"
+   ],
+   "last_feedback": "",
+   "tokens": 75,
+   "gen_s": 2.6
+  },
+  {
+   "lang": "javascript",
+   "task": "fizzbuzz",
+   "ok": true,
+   "state": "ok",
+   "fails": [],
+   "code": "function fizzbuzz(n) {\n  const result = [];\n  for (let i = 1; i <= n; i++) {\n    if (i % 3 === 0 && i % 5 === 0) {\n      result.push('FizzBuzz');\n    } else if (i % 3 === 0) {\n      result.push('Fizz');\n    } else if (i % 5 === 0) {\n      result.push('Buzz');\n    } else {\n      result.push(i.toString());\n    }\n  }\n  return result;\n}\n",
+   "steps": 1,
+   "searches": 0,
+   "trace": [
+    "ok"
+   ],
+   "last_feedback": "",
+   "tokens": 118,
+   "gen_s": 2.7
+  },
+  {
+   "lang": "javascript",
+   "task": "gcd_list",
+   "ok": true,
+   "state": "ok",
+   "fails": [],
+   "code": "function gcd_list(nums) {\n  if (nums.length === 0) return 0;\n  if (nums.length === 1) return nums[0];\n\n  function gcd(a, b) {\n    while (b !== 0) {\n      let temp = b;\n      b = a % b;\n      a = temp;\n    }\n    return a;\n  }\n\n  return nums.reduce((acc, val) => gcd(acc, val));\n}\n",
+   "steps": 1,
+   "searches": 0,
+   "trace": [
+    "ok"
+   ],
+   "last_feedback": "",
+   "tokens": 97,
+   "gen_s": 3.2
+  },
+  {
+   "lang": "javascript",
+   "task": "is_anagram",
+   "ok": true,
+   "state": "ok",
+   "fails": [],
+   "code": "function is_anagram(a, b) {\n  a = a.toLowerCase().replace(/\\s/g, '');\n  b = b.toLowerCase().replace(/\\s/g, '');\n  if (a.length !== b.length) {\n    return false;\n  }\n  const count = {};\n  for (let char of a) {\n    count[char] = (count[char] || 0) + 1;\n  }\n  for (let char of b) {\n    if (!count[char]) {\n      return false;\n    }\n    count[char]--;\n  }\n  return true;\n}\n",
+   "steps": 1,
+   "searches": 0,
+   "trace": [
+    "ok"
+   ],
+   "last_feedback": "",
+   "tokens": 120,
+   "gen_s": 2.9
+  },
+  {
+   "lang": "javascript",
+   "task": "is_palindrome",
+   "ok": true,
+   "state": "ok",
+   "fails": [],
+   "code": "function is_palindrome(s) {\n  const cleaned = s.replace(/[^a-zA-Z0-9]/g, '').toLowerCase();\n  const reversed = cleaned.split('').reverse().join('');\n  return cleaned === reversed;\n}\n",
+   "steps": 1,
+   "searches": 0,
+   "trace": [
+    "ok"
+   ],
+   "last_feedback": "",
+   "tokens": 50,
+   "gen_s": 2.6
+  },
+  {
+   "lang": "javascript",
+   "task": "is_prime",
+   "ok": true,
+   "state": "ok",
+   "fails": [],
+   "code": "function is_prime(n) {\n  if (n < 2) return false;\n  for (let i = 2; i <= Math.sqrt(n); i++) {\n    if (n % i === 0) return false;\n  }\n  return true;\n}\n",
+   "steps": 1,
+   "searches": 0,
+   "trace": [
+    "ok"
+   ],
+   "last_feedback": "",
+   "tokens": 60,
+   "gen_s": 2.4
+  },
+  {
+   "lang": "javascript",
+   "task": "max_subarray",
+   "ok": true,
+   "state": "ok",
+   "fails": [],
+   "code": "function max_subarray(nums) {\n  if (nums.length === 0) return 0;\n\n  let maxSoFar = nums[0];\n  let maxEndingHere = nums[0];\n\n  for (let i = 1; i < nums.length; i++) {\n    maxEndingHere = Math.max(nums[i], maxEndingHere + nums[i]);\n    maxSoFar = Math.max(maxSoFar, maxEndingHere);\n  }\n\n  return maxSoFar;\n}\n",
+   "steps": 1,
+   "searches": 0,
+   "trace": [
+    "ok"
+   ],
+   "last_feedback": "",
+   "tokens": 103,
+   "gen_s": 2.6
+  },
+  {
+   "lang": "javascript",
+   "task": "merge_intervals",
+   "ok": true,
+   "state": "ok",
+   "fails": [],
+   "code": "function merge_intervals(iv) {\n  if (iv.length === 0) return [];\n\n  iv.sort((a, b) => a[0] - b[0]);\n\n  let merged = [iv[0]];\n  for (let i = 1; i < iv.length; i++) {\n    let last = merged[merged.length - 1];\n    if (iv[i][0] <= last[1]) {\n      last[1] = Math.max(last[1], iv[i][1]);\n    } else {\n      merged.push(iv[i]);\n    }\n  }\n\n  return merged;\n}\n",
+   "steps": 1,
+   "searches": 0,
+   "trace": [
+    "ok"
+   ],
+   "last_feedback": "",
+   "tokens": 128,
+   "gen_s": 4.1
+  },
+  {
+   "lang": "javascript",
+   "task": "middle",
+   "ok": true,
+   "state": "ok",
+   "fails": [],
+   "code": "function middle(nums) {\n  if (nums.length === 0) return 0;\n  nums.sort((a, b) => a - b);\n  return nums[Math.floor(nums.length / 2)];\n}\n",
+   "steps": 1,
+   "searches": 0,
+   "trace": [
+    "ok"
+   ],
+   "last_feedback": "",
+   "tokens": 48,
+   "gen_s": 2.4
+  },
+  {
+   "lang": "javascript",
+   "task": "pascal_row",
+   "ok": true,
+   "state": "ok",
+   "fails": [],
+   "code": "function pascal_row(n) {\n  if (n === 0) return [1];\n  \n  let row = [1];\n  for (let i = 1; i <= n; i++) {\n    row.push(row[i - 1] * (n - i + 1) / i);\n  }\n  return row;\n}\n",
+   "steps": 1,
+   "searches": 0,
+   "trace": [
+    "ok"
+   ],
+   "last_feedback": "",
+   "tokens": 76,
+   "gen_s": 3.2
+  },
+  {
+   "lang": "javascript",
+   "task": "reverse_words",
+   "ok": true,
+   "state": "ok",
+   "fails": [],
+   "code": "function reverse_words(s) {\n  return s.split(/\\s+/).reverse().join(' ');\n}\n",
+   "steps": 1,
+   "searches": 0,
+   "trace": [
+    "ok"
+   ],
+   "last_feedback": "",
+   "tokens": 25,
+   "gen_s": 2.3
+  },
+  {
+   "lang": "javascript",
+   "task": "roman_to_int",
+   "ok": true,
+   "state": "ok",
+   "fails": [],
+   "code": "function roman_to_int(s) {\n    const romanMap = {\n        I: 1,\n        V: 5,\n        X: 10,\n        L: 50,\n        C: 100,\n        D: 500,\n        M: 1000\n    };\n\n    let result = 0;\n    let prevValue = 0;\n\n    for (let i = s.length - 1; i >= 0; i--) {\n        const value = romanMap[s[i]];\n        if (value < prevValue) {\n            result -= value;\n        } else {\n            result += value;\n        }\n        prevValue = value;\n    }\n\n    return result;\n}\n",
+   "steps": 1,
+   "searches": 0,
+   "trace": [
+    "ok"
+   ],
+   "last_feedback": "",
+   "tokens": 153,
+   "gen_s": 4.6
+  },
+  {
+   "lang": "javascript",
+   "task": "rotate_list",
+   "ok": true,
+   "state": "ok",
+   "fails": [],
+   "code": "function rotate_list(nums, k) {\n  if (nums.length === 0) return [];\n  k = k % nums.length;\n  if (k < 0) k += nums.length;\n  return nums.slice(-k).concat(nums.slice(0, -k));\n}\n",
+   "steps": 1,
+   "searches": 0,
+   "trace": [
+    "ok"
+   ],
+   "last_feedback": "",
+   "tokens": 62,
+   "gen_s": 2.6
+  },
+  {
+   "lang": "javascript",
+   "task": "second_largest",
+   "ok": true,
+   "state": "ok",
+   "fails": [],
+   "code": "function second_largest(nums) {\n  const uniqueNums = Array.from(new Set(nums)).sort((a, b) => b - a);\n  return uniqueNums.length > 1 ? uniqueNums[1] : -1;\n}\n",
+   "steps": 1,
+   "searches": 0,
+   "trace": [
+    "ok"
+   ],
+   "last_feedback": "",
+   "tokens": 56,
+   "gen_s": 2.5
+  },
+  {
+   "lang": "javascript",
+   "task": "title_case",
+   "ok": true,
+   "state": "ok",
+   "fails": [],
+   "code": "function title_case(s) {\n  return s.split(' ').map(word => word.charAt(0).toUpperCase() + word.slice(1).toLowerCase()).join(' ');\n}\n",
+   "steps": 1,
+   "searches": 0,
+   "trace": [
+    "ok"
+   ],
+   "last_feedback": "",
+   "tokens": 39,
+   "gen_s": 2.4
+  },
+  {
+   "lang": "javascript",
+   "task": "to_binary",
+   "ok": true,
+   "state": "ok",
+   "fails": [],
+   "code": "function to_binary(n) {\n  return n.toString(2);\n}\n",
+   "steps": 1,
+   "searches": 0,
+   "trace": [
+    "ok"
+   ],
+   "last_feedback": "",
+   "tokens": 19,
+   "gen_s": 2.3
+  },
+  {
+   "lang": "javascript",
+   "task": "top_words",
+   "ok": true,
+   "state": "ok",
+   "fails": [],
+   "code": "function top_words(text, n) {\n  const wordCounts = {};\n  const words = text.toLowerCase().match(/[a-z]+/g) || [];\n  \n  words.forEach(word => {\n    wordCounts[word] = (wordCounts[word] || 0) + 1;\n  });\n  \n  const sortedWords = Object.keys(wordCounts).sort((a, b) => {\n    return wordCounts[b] - wordCounts[a] || a.localeCompare(b);\n  });\n  \n  return sortedWords.slice(0, n);\n}\n",
+   "steps": 1,
+   "searches": 0,
+   "trace": [
+    "ok"
+   ],
+   "last_feedback": "",
+   "tokens": 114,
+   "gen_s": 3.6
+  },
+  {
+   "lang": "javascript",
+   "task": "two_sum",
+   "ok": true,
+   "state": "ok",
+   "fails": [],
+   "code": "function two_sum(nums, target) {\n  const seen = new Map();\n  for (let i = 0; i < nums.length; i++) {\n    const complement = target - nums[i];\n    if (seen.has(complement)) {\n      return [seen.get(complement), i];\n    }\n    seen.set(nums[i], i);\n  }\n  return [];\n}\n",
+   "steps": 1,
+   "searches": 0,
+   "trace": [
+    "ok"
+   ],
+   "last_feedback": "",
+   "tokens": 81,
+   "gen_s": 2.7
+  },
+  {
+   "lang": "rust",
+   "task": "balanced",
+   "ok": true,
+   "state": "ok",
+   "fails": [],
+   "code": "fn balanced(s: &str) -> bool {\n    let mut stack = Vec::new();\n    let matching = [')', ']', '}'].iter().cloned().collect::<std::collections::HashSet<_>>();\n    let pairs = [('(', ')'), ('[', ']'), ('{', '}')].iter().cloned().collect::<std::collections::HashMap<_, _>>();\n\n    for c in s.chars() {\n        if let Some(&pair) = pairs.get(&c) {\n            stack.push(pair);\n        } else if matching.contains(&c) {\n            if stack.pop() != Some(c) {\n                return false;\n            }\n        }\n    }\n\n    stack.is_empty()\n}\n",
+   "steps": 1,
+   "searches": 0,
+   "trace": [
+    "ok"
+   ],
+   "last_feedback": "",
+   "tokens": 147,
+   "gen_s": 4.4
+  },
+  {
+   "lang": "rust",
+   "task": "caesar",
+   "ok": false,
+   "state": "ok",
+   "fails": [
+    "caesar(\"abc\", -1) -> got \"vab\", expected \"zab\"",
+    "caesar(\"Attack at dawn\", -30) -> got \"Sllsuc sl vsof\", expected \"Wppwyg wp zwsj\""
+   ],
+   "code": "fn caesar(s: &str, shift: i64) -> String {\n    s.chars()\n        .map(|c| {\n            if c.is_ascii_alphabetic() {\n                let base = if c.is_ascii_lowercase() { 'a' as u8 } else { 'A' as u8 };\n                let offset = (c as u8 - base + shift as u8) % 26;\n                (base + offset) as char\n            } else {\n                c\n            }\n        })\n        .collect()\n}\n",
+   "steps": 1,
+   "searches": 0,
+   "trace": [
+    "ok"
+   ],
+   "last_feedback": "",
+   "tokens": 117,
+   "gen_s": 3.5
+  },
+  {
+   "lang": "rust",
+   "task": "chunk_list",
+   "ok": true,
+   "state": "ok",
+   "fails": [],
+   "code": "fn chunk_list(nums: Vec<i64>, size: i64) -> Vec<Vec<i64>> {\n    nums.chunks(size as usize).map(|chunk| chunk.to_vec()).collect()\n}\n",
+   "steps": 4,
+   "searches": 0,
+   "trace": [
+    "ok",
+    "ok",
+    "ok",
+    "ok"
+   ],
+   "last_feedback": "It does not pass (ok):\nchunk_list([1, 2, 3, 4, 5], 2) -> got [[2, 3], [5]], expected [[1,2],[3,4],[5]]\nchunk_list([1, 2], 5) -> got [[2]], expected [[1,2]]\n",
+   "tokens": 305,
+   "gen_s": 13.8
+  },
+  {
+   "lang": "rust",
+   "task": "common_prefix",
+   "ok": true,
+   "state": "ok",
+   "fails": [],
+   "code": "fn common_prefix(a: &str, b: &str) -> String {\n    let mut prefix = String::new();\n    let len = a.len().min(b.len());\n    for i in 0..len {\n        if a.chars().nth(i) == b.chars().nth(i) {\n            prefix.push(a.chars().nth(i).unwrap());\n        } else {\n            break;\n        }\n    }\n    prefix\n}\n",
+   "steps": 1,
+   "searches": 0,
+   "trace": [
+    "ok"
+   ],
+   "last_feedback": "",
+   "tokens": 92,
+   "gen_s": 3.1
+  },
+  {
+   "lang": "rust",
+   "task": "count_char",
+   "ok": true,
+   "state": "ok",
+   "fails": [],
+   "code": "fn count_char(s: &str, c: &str) -> i64 {\n    s.matches(c).count() as i64\n}\n",
+   "steps": 1,
+   "searches": 0,
+   "trace": [
+    "ok"
+   ],
+   "last_feedback": "",
+   "tokens": 36,
+   "gen_s": 2.3
+  },
+  {
+   "lang": "rust",
+   "task": "count_vowels",
+   "ok": true,
+   "state": "ok",
+   "fails": [],
+   "code": "fn count_vowels(s: &str) -> i64 {\n    s.chars()\n     .filter(|c| \"aeiouAEIOU\".contains(*c))\n     .count() as i64\n}\n",
+   "steps": 1,
+   "searches": 0,
+   "trace": [
+    "ok"
+   ],
+   "last_feedback": "",
+   "tokens": 51,
+   "gen_s": 3.5
+  },
+  {
+   "lang": "rust",
+   "task": "dedupe_sorted",
+   "ok": true,
+   "state": "ok",
+   "fails": [],
+   "code": "fn dedupe_sorted(nums: Vec<i64>) -> Vec<i64> {\n    let mut unique_nums: Vec<i64> = nums.into_iter().collect::<std::collections::HashSet<_>>().into_iter().collect();\n    unique_nums.sort();\n    unique_nums\n}\n",
+   "steps": 1,
+   "searches": 0,
+   "trace": [
+    "ok"
+   ],
+   "last_feedback": "",
+   "tokens": 64,
+   "gen_s": 2.7
+  },
+  {
+   "lang": "rust",
+   "task": "digit_sum",
+   "ok": true,
+   "state": "ok",
+   "fails": [],
+   "code": "fn digit_sum(n: i64) -> i64 {\n    n.to_string().chars().map(|c| c.to_digit(10).unwrap() as i64).sum()\n}\n",
+   "steps": 1,
+   "searches": 0,
+   "trace": [
+    "ok"
+   ],
+   "last_feedback": "",
+   "tokens": 47,
+   "gen_s": 2.4
+  },
+  {
+   "lang": "rust",
+   "task": "fib",
+   "ok": true,
+   "state": "ok",
+   "fails": [],
+   "code": "fn fib(n: i64) -> i64 {\n    match n {\n        0 => 0,\n        1 => 1,\n        _ => {\n            let mut a = 0;\n            let mut b = 1;\n            for _ in 2..=n {\n                let temp = a + b;\n                a = b;\n                b = temp;\n            }\n            b\n        }\n    }\n}\n",
+   "steps": 1,
+   "searches": 0,
+   "trace": [
+    "ok"
+   ],
+   "last_feedback": "",
+   "tokens": 94,
+   "gen_s": 2.7
+  },
+  {
+   "lang": "rust",
+   "task": "fizzbuzz",
+   "ok": true,
+   "state": "ok",
+   "fails": [],
+   "code": "fn fizzbuzz(n: i64) -> Vec<String> {\n    (1..=n).map(|i| {\n        if i % 15 == 0 {\n            \"FizzBuzz\".to_string()\n        } else if i % 3 == 0 {\n            \"Fizz\".to_string()\n        } else if i % 5 == 0 {\n            \"Buzz\".to_string()\n        } else {\n            i.to_string()\n        }\n    }).collect()\n}\n",
+   "steps": 1,
+   "searches": 0,
+   "trace": [
+    "ok"
+   ],
+   "last_feedback": "",
+   "tokens": 104,
+   "gen_s": 2.7
+  },
+  {
+   "lang": "rust",
+   "task": "gcd_list",
+   "ok": true,
+   "state": "ok",
+   "fails": [],
+   "code": "fn gcd_list(nums: Vec<i64>) -> i64 {\n    if nums.is_empty() {\n        0\n    } else {\n        nums.into_iter().fold(0, |acc, x| gcd(acc, x))\n    }\n}\n\nfn gcd(a: i64, b: i64) -> i64 {\n    if b == 0 {\n        a\n    } else {\n        gcd(b, a % b)\n    }\n}\n",
+   "steps": 1,
+   "searches": 0,
+   "trace": [
+    "ok"
+   ],
+   "last_feedback": "",
+   "tokens": 101,
+   "gen_s": 3.0
+  },
+  {
+   "lang": "rust",
+   "task": "is_anagram",
+   "ok": true,
+   "state": "ok",
+   "fails": [],
+   "code": "fn is_anagram(a: &str, b: &str) -> bool {\n    let mut a_chars: Vec<char> = a.to_lowercase().chars().filter(|c| c.is_alphabetic()).collect();\n    let mut b_chars: Vec<char> = b.to_lowercase().chars().filter(|c| c.is_alphabetic()).collect();\n    a_chars.sort_unstable();\n    b_chars.sort_unstable();\n    a_chars == b_chars\n}\n",
+   "steps": 1,
+   "searches": 0,
+   "trace": [
+    "ok"
+   ],
+   "last_feedback": "",
+   "tokens": 100,
+   "gen_s": 3.0
+  },
+  {
+   "lang": "rust",
+   "task": "is_palindrome",
+   "ok": true,
+   "state": "ok",
+   "fails": [],
+   "code": "fn is_palindrome(s: &str) -> bool {\n    let cleaned: String = s.chars()\n        .filter(|c| c.is_alphanumeric())\n        .map(|c| c.to_ascii_lowercase())\n        .collect();\n    cleaned == cleaned.chars().rev().collect::<String>()\n}\n",
+   "steps": 1,
+   "searches": 0,
+   "trace": [
+    "ok"
+   ],
+   "last_feedback": "",
+   "tokens": 65,
+   "gen_s": 2.7
+  },
+  {
+   "lang": "rust",
+   "task": "is_prime",
+   "ok": true,
+   "state": "ok",
+   "fails": [],
+   "code": "fn is_prime(n: i64) -> bool {\n    if n <= 1 {\n        return false;\n    }\n    if n <= 3 {\n        return true;\n    }\n    if n % 2 == 0 || n % 3 == 0 {\n        return false;\n    }\n    let mut i = 5;\n    while i * i <= n {\n        if n % i == 0 || n % (i + 2) == 0 {\n            return false;\n        }\n        i += 6;\n    }\n    true\n}\n",
+   "steps": 1,
+   "searches": 0,
+   "trace": [
+    "ok"
+   ],
+   "last_feedback": "",
+   "tokens": 122,
+   "gen_s": 3.1
+  },
+  {
+   "lang": "rust",
+   "task": "max_subarray",
+   "ok": true,
+   "state": "ok",
+   "fails": [],
+   "code": "fn max_subarray(nums: Vec<i64>) -> i64 {\n    if nums.is_empty() {\n        return 0;\n    }\n\n    let mut max_current = nums[0];\n    let mut max_global = nums[0];\n\n    for &num in nums.iter().skip(1) {\n        max_current = i64::max(num, max_current + num);\n        if max_current > max_global {\n            max_global = max_current;\n        }\n    }\n\n    max_global\n}\n",
+   "steps": 1,
+   "searches": 0,
+   "trace": [
+    "ok"
+   ],
+   "last_feedback": "",
+   "tokens": 108,
+   "gen_s": 2.9
+  },
+  {
+   "lang": "rust",
+   "task": "merge_intervals",
+   "ok": true,
+   "state": "ok",
+   "fails": [],
+   "code": "fn merge_intervals(iv: Vec<Vec<i64>>) -> Vec<Vec<i64>> {\n    let mut sorted_iv = iv.clone();\n    sorted_iv.sort_by_key(|x| x[0]);\n\n    let mut merged: Vec<Vec<i64>> = Vec::new();\n    for interval in sorted_iv {\n        if let Some(last) = merged.last_mut() {\n            if interval[0] <= last[1] {\n                last[1] = last[1].max(interval[1]);\n            } else {\n                merged.push(interval);\n            }\n        } else {\n            merged.push(interval);\n        }\n    }\n\n    merged\n}\n",
+   "steps": 2,
+   "searches": 0,
+   "trace": [
+    "compile_error",
+    "ok"
+   ],
+   "last_feedback": "It does not pass (compile_error):\nerror[E0282]: type annotations needed for `Vec<_>`\n --> main.rs:6:9\n  |\n6 |     let mut merged = Vec::new();\n  |         ^^^^^^^^^^\n...\n9 |             if interval[0] <= last[1] {\n  |                               ---- type must be known at this point\n  |\nhelp: consider giving `merged` an explicit type, where the type for type parameter `T` is specified\n  |\n6 |     let mut merged: Vec<T> = Vec::new();\n  |                   ++++++++\n\nerror: aborting due to 1 previous error\n\nFor more information about this error, try `rustc --explain E0282`.\n\n\nHints from the official documentation:\nRust cannot infer the type: annotate the variable, e.g. `let mut v: Vec<Vec<i64>> = Vec::new();`.\n",
+   "tokens": 265,
+   "gen_s": 7.2
+  },
+  {
+   "lang": "rust",
+   "task": "middle",
+   "ok": true,
+   "state": "ok",
+   "fails": [],
+   "code": "fn middle(nums: Vec<i64>) -> i64 {\n    if nums.is_empty() {\n        0\n    } else {\n        let mut sorted_nums = nums.clone();\n        sorted_nums.sort();\n        sorted_nums[nums.len() / 2]\n    }\n}\n",
+   "steps": 1,
+   "searches": 0,
+   "trace": [
+    "ok"
+   ],
+   "last_feedback": "",
+   "tokens": 62,
+   "gen_s": 2.7
+  },
+  {
+   "lang": "rust",
+   "task": "pascal_row",
+   "ok": true,
+   "state": "ok",
+   "fails": [],
+   "code": "fn pascal_row(n: i64) -> Vec<i64> {\n    if n == 0 {\n        return vec![1];\n    }\n\n    let mut row = vec![1];\n    let prev_row = pascal_row(n - 1);\n\n    for i in 1..n {\n        row.push(prev_row[(i - 1) as usize] + prev_row[i as usize]);\n    }\n\n    row.push(1);\n    row\n}\n",
+   "steps": 2,
+   "searches": 0,
+   "trace": [
+    "compile_error",
+    "ok"
+   ],
+   "last_feedback": "It does not pass (compile_error):\nr[E0277]: the type `[i64]` cannot be indexed by `i64`\n  --> main.rs:11:27\n   |\n11 |         row.push(prev_row[i - 1] + prev_row[i]);\n   |                           ^^^^^ slice indices are of type `usize` or ranges of `usize`\n   |\n   = help: the trait `SliceIndex<[i64]>` is not implemented for `i64`\n   = help: the following other types implement trait `SliceIndex<T>`:\n             `usize` implements `SliceIndex<ByteStr>`\n             `usize` implements `SliceIndex<[T]>`\n   = note: required for `Vec<i64>` to implement `Index<i64>`\n\nerror[E0277]: the type `[i64]` cannot be indexed by `i64`\n  --> main.rs:11:45\n   |\n11 |         row.push(prev_row[i - 1] + prev_row[i]);\n   |                                             ^ slice indices are of type `usize` or ranges of `usize`\n   |\n   = help: the trait `SliceIndex<[i64]>` is not implemented for `i64`\n   = help: the following other types implement trait `SliceIndex<T>`:\n             `usize` implements `SliceIndex<ByteStr>`\n             `usize` implements `SliceIndex<[T]>`\n   = note: required for `Vec<i64>` to implement `Index<i64>`\n\nerror: aborting due to 2 previous errors\n\nFor more information about this error, try `rustc --explain E0277`.\n\n",
+   "tokens": 196,
+   "gen_s": 6.1
+  },
+  {
+   "lang": "rust",
+   "task": "reverse_words",
+   "ok": true,
+   "state": "ok",
+   "fails": [],
+   "code": "fn reverse_words(s: &str) -> String {\n    s.split_whitespace()\n     .rev()\n     .collect::<Vec<&str>>()\n     .join(\" \")\n}\n",
+   "steps": 1,
+   "searches": 0,
+   "trace": [
+    "ok"
+   ],
+   "last_feedback": "",
+   "tokens": 40,
+   "gen_s": 2.6
+  },
+  {
+   "lang": "rust",
+   "task": "roman_to_int",
+   "ok": true,
+   "state": "ok",
+   "fails": [],
+   "code": "fn roman_to_int(s: &str) -> i64 {\n    let mut result = 0;\n    let mut prev_value = 0;\n\n    for c in s.chars().rev() {\n        let value = match c {\n            'I' => 1,\n            'V' => 5,\n            'X' => 10,\n            'L' => 50,\n            'C' => 100,\n            'D' => 500,\n            'M' => 1000,\n            _ => 0,\n        };\n\n        if value < prev_value {\n            result -= value;\n        } else {\n            result += value;\n        }\n\n        prev_value = value;\n    }\n\n    result\n}\n",
+   "steps": 1,
+   "searches": 0,
+   "trace": [
+    "ok"
+   ],
+   "last_feedback": "",
+   "tokens": 161,
+   "gen_s": 4.3
+  },
+  {
+   "lang": "rust",
+   "task": "rotate_list",
+   "ok": true,
+   "state": "ok",
+   "fails": [],
+   "code": "fn rotate_list(nums: Vec<i64>, k: i64) -> Vec<i64> {\n    if nums.is_empty() {\n        return nums;\n    }\n\n    let len = nums.len() as i64;\n    let effective_k = (k % len + len) % len; // Normalize k to be within the bounds of the list length\n\n    if effective_k == 0 {\n        return nums;\n    }\n\n    let mut result = vec![0; len as usize];\n    for (i, &num) in nums.iter().enumerate() {\n        let new_index = (i as i64 + effective_k) % len;\n        result[new_index as usize] = num;\n    }\n\n    result\n}\n",
+   "steps": 1,
+   "searches": 0,
+   "trace": [
+    "ok"
+   ],
+   "last_feedback": "",
+   "tokens": 157,
+   "gen_s": 4.1
+  },
+  {
+   "lang": "rust",
+   "task": "second_largest",
+   "ok": true,
+   "state": "ok",
+   "fails": [],
+   "code": "fn second_largest(nums: Vec<i64>) -> i64 {\n    let mut unique_nums: Vec<i64> = nums.into_iter().collect::<std::collections::HashSet<_>>().into_iter().collect();\n    if unique_nums.len() < 2 {\n        -1\n    } else {\n        unique_nums.sort();\n        unique_nums[unique_nums.len() - 2]\n    }\n}\n",
+   "steps": 1,
+   "searches": 0,
+   "trace": [
+    "ok"
+   ],
+   "last_feedback": "",
+   "tokens": 90,
+   "gen_s": 3.0
+  },
+  {
+   "lang": "rust",
+   "task": "title_case",
+   "ok": true,
+   "state": "ok",
+   "fails": [],
+   "code": "fn title_case(s: &str) -> String {\n    s.split_whitespace()\n     .map(|word| {\n         let mut chars = word.chars();\n         if let Some(first) = chars.next() {\n             first.to_uppercase().collect::<String>() + chars.as_str().to_lowercase().as_str()\n         } else {\n             word.to_string()\n         }\n     })\n     .collect::<Vec<String>>()\n     .join(\" \")\n}\n",
+   "steps": 1,
+   "searches": 0,
+   "trace": [
+    "ok"
+   ],
+   "last_feedback": "",
+   "tokens": 95,
+   "gen_s": 3.7
+  },
+  {
+   "lang": "rust",
+   "task": "to_binary",
+   "ok": true,
+   "state": "ok",
+   "fails": [],
+   "code": "fn to_binary(n: i64) -> String {\n    if n == 0 {\n        \"0\".to_string()\n    } else {\n        format!(\"{:b}\", n)\n    }\n}\n",
+   "steps": 1,
+   "searches": 0,
+   "trace": [
+    "ok"
+   ],
+   "last_feedback": "",
+   "tokens": 46,
+   "gen_s": 2.4
+  },
+  {
+   "lang": "rust",
+   "task": "top_words",
+   "ok": true,
+   "state": "ok",
+   "fails": [],
+   "code": "use std::collections::HashMap;\n\nfn top_words(text: &str, n: i64) -> Vec<String> {\n    let mut word_counts = HashMap::new();\n    let text_lower = text.to_lowercase();\n    let words = text_lower.split(|c: char| !c.is_alphabetic());\n\n    for word in words {\n        if !word.is_empty() {\n            *word_counts.entry(word).or_insert(0) += 1;\n        }\n    }\n\n    let mut words: Vec<_> = word_counts.into_iter().collect();\n    words.sort_by(|a, b| b.1.cmp(&a.1).then_with(|| a.0.cmp(b.0)));\n\n    words.into_iter().map(|(word, _)| word.to_string()).take(n as usize).collect()\n}\n",
+   "steps": 3,
+   "searches": 0,
+   "trace": [
+    "compile_error",
+    "compile_error",
+    "ok"
+   ],
+   "last_feedback": "It does not pass (compile_error):\nerror[E0716]: temporary value dropped while borrowed\n --> main.rs:6:17\n  |\n6 |     let words = text.to_lowercase().split(|c: char| !c.is_alphabetic());\n  |                 ^^^^^^^^^^^^^^^^^^^                                    - temporary value is freed at the end of this statement\n  |                 |\n  |                 creates a temporary value which is freed while still in use\n7 |\n8 |     for word in words {\n  |                 ----- borrow later used here\n  |\nhelp: consider using a `let` binding to create a longer lived value\n  |\n6 ~     let binding = text.to_lowercase();\n7 ~     let words = binding.split(|c: char| !c.is_alphabetic());\n  |\n\nerror: aborting due to 1 previous error\n\nFor more information about this error, try `rustc --explain E0716`.\n\n",
+   "tokens": 506,
+   "gen_s": 11.9
+  },
+  {
+   "lang": "rust",
+   "task": "two_sum",
+   "ok": true,
+   "state": "ok",
+   "fails": [],
+   "code": "fn two_sum(nums: Vec<i64>, target: i64) -> Vec<i64> {\n    use std::collections::HashMap;\n\n    let mut num_to_index = HashMap::new();\n\n    for (i, &num) in nums.iter().enumerate() {\n        let complement = target - num;\n        if let Some(&j) = num_to_index.get(&complement) {\n            return vec![j as i64, i as i64];\n        }\n        num_to_index.insert(num, i);\n    }\n\n    Vec::new()\n}\n",
+   "steps": 1,
+   "searches": 0,
+   "trace": [
+    "ok"
+   ],
+   "last_feedback": "",
+   "tokens": 122,
+   "gen_s": 2.9
+  },
+  {
+   "lang": "csharp",
+   "task": "balanced",
+   "ok": true,
+   "state": "ok",
+   "fails": [],
+   "code": "using System;\nusing System.Collections.Generic;\n\npublic static class Solution\n{\n    public static bool Balanced(string s)\n    {\n        Stack<char> stack = new Stack<char>();\n\n        foreach (char c in s)\n        {\n            if (c == '(' || c == '[' || c == '{')\n            {\n                stack.Push(c);\n            }\n            else if (c == ')' || c == ']' || c == '}')\n            {\n                if (stack.Count == 0)\n                {\n                    return false;\n                }\n\n                char top = stack.Pop();\n                if ((c == ')' && top != '(') || (c == ']' && top != '[') || (c == '}' && top != '{'))\n                {\n                    return false;\n                }\n            }\n        }\n\n        return stack.Count == 0;\n    }\n}\n",
+   "steps": 1,
+   "searches": 0,
+   "trace": [
+    "ok"
+   ],
+   "last_feedback": "",
+   "tokens": 173,
+   "gen_s": 3.4
+  },
+  {
+   "lang": "csharp",
+   "task": "bounce",
+   "ok": true,
+   "state": "ok",
+   "fails": [],
+   "code": "using Godot;\n\npublic static class Solution\n{\n    public static Vector2 Bounce(Vector2 v, Vector2 normal)\n    {\n        // Calculate the dot product of v and normal\n        float dotProduct = v.Dot(normal);\n        \n        // Calculate the reflection vector\n        Vector2 reflection = v - 2 * dotProduct * normal;\n        \n        return reflection;\n    }\n}\n",
+   "steps": 1,
+   "searches": 0,
+   "trace": [
+    "ok"
+   ],
+   "last_feedback": "",
+   "tokens": 84,
+   "gen_s": 3.3
+  },
+  {
+   "lang": "csharp",
+   "task": "caesar",
+   "ok": false,
+   "state": "ok",
+   "fails": [
+    "caesar(\"abc\", -1) -> got \"\\u0060ab\", expected \"zab\"",
+    "caesar(\"Attack at dawn\", -30) -> got \"=VV]_M ]V \\u0060]YP\", expected \"Wppwyg wp zwsj\""
+   ],
+   "code": "using System;\n\npublic static class Solution\n{\n    public static string Caesar(string s, int shift)\n    {\n        char[] result = new char[s.Length];\n        for (int i = 0; i < s.Length; i++)\n        {\n            char c = s[i];\n            if (char.IsLetter(c))\n            {\n                char offset = char.IsUpper(c) ? 'A' : 'a';\n                result[i] = (char)(((c + shift - offset) % 26) + offset);\n            }\n            else\n            {\n                result[i] = c;\n            }\n        }\n        return new string(result);\n    }\n}\n",
+   "steps": 1,
+   "searches": 0,
+   "trace": [
+    "ok"
+   ],
+   "last_feedback": "",
+   "tokens": 139,
+   "gen_s": 3.1
+  },
+  {
+   "lang": "csharp",
+   "task": "chunk_list",
+   "ok": true,
+   "state": "ok",
+   "fails": [],
+   "code": "using System;\n\npublic static class Solution\n{\n    public static int[][] ChunkList(int[] nums, int size)\n    {\n        if (nums == null || nums.Length == 0 || size < 1)\n        {\n            return new int[0][];\n        }\n\n        int[][] chunks = new int[(nums.Length + size - 1) / size][];\n        for (int i = 0; i < chunks.Length; i++)\n        {\n            int start = i * size;\n            int end = Math.Min(start + size, nums.Length);\n            chunks[i] = new int[end - start];\n            Array.Copy(nums, start, chunks[i], 0, end - start);\n        }\n\n        return chunks;\n    }\n}\n",
+   "steps": 1,
+   "searches": 0,
+   "trace": [
+    "ok"
+   ],
+   "last_feedback": "",
+   "tokens": 157,
+   "gen_s": 3.8
+  },
+  {
+   "lang": "csharp",
+   "task": "clamp_vec",
+   "ok": true,
+   "state": "ok",
+   "fails": [],
+   "code": "using Godot;\n\npublic static class Solution\n{\n    public static Vector2 ClampVec(Vector2 v, Vector2 lo, Vector2 hi)\n    {\n        return new Vector2(\n            Mathf.Clamp(v.X, lo.X, hi.X),\n            Mathf.Clamp(v.Y, lo.Y, hi.Y)\n        );\n    }\n}\n",
+   "steps": 1,
+   "searches": 0,
+   "trace": [
+    "ok"
+   ],
+   "last_feedback": "",
+   "tokens": 72,
+   "gen_s": 2.6
+  },
+  {
+   "lang": "csharp",
+   "task": "common_prefix",
+   "ok": true,
+   "state": "ok",
+   "fails": [],
+   "code": "using System;\n\npublic static class Solution\n{\n    public static string CommonPrefix(string a, string b)\n    {\n        int minLength = Math.Min(a.Length, b.Length);\n        int i = 0;\n        while (i < minLength && a[i] == b[i])\n        {\n            i++;\n        }\n        return a.Substring(0, i);\n    }\n}\n",
+   "steps": 1,
+   "searches": 0,
+   "trace": [
+    "ok"
+   ],
+   "last_feedback": "",
+   "tokens": 81,
+   "gen_s": 2.7
+  },
+  {
+   "lang": "csharp",
+   "task": "count_char",
+   "ok": true,
+   "state": "ok",
+   "fails": [],
+   "code": "using System;\n\npublic static class Solution\n{\n    public static int CountChar(string s, string c)\n    {\n        if (c.Length != 1)\n        {\n            throw new ArgumentException(\"The character string must be of length 1.\");\n        }\n\n        int count = 0;\n        foreach (char ch in s)\n        {\n            if (ch == c[0])\n            {\n                count++;\n            }\n        }\n        return count;\n    }\n}\n",
+   "steps": 1,
+   "searches": 0,
+   "trace": [
+    "ok"
+   ],
+   "last_feedback": "",
+   "tokens": 99,
+   "gen_s": 3.0
+  },
+  {
+   "lang": "csharp",
+   "task": "count_vowels",
+   "ok": true,
+   "state": "ok",
+   "fails": [],
+   "code": "using System;\n\npublic static class Solution\n{\n    public static int CountVowels(string s)\n    {\n        int count = 0;\n        string vowels = \"aeiou\";\n        foreach (char c in s.ToLower())\n        {\n            if (vowels.Contains(c))\n            {\n                count++;\n            }\n        }\n        return count;\n    }\n}\n",
+   "steps": 1,
+   "searches": 0,
+   "trace": [
+    "ok"
+   ],
+   "last_feedback": "",
+   "tokens": 79,
+   "gen_s": 2.7
+  },
+  {
+   "lang": "csharp",
+   "task": "dedupe_sorted",
+   "ok": true,
+   "state": "ok",
+   "fails": [],
+   "code": "using System;\nusing System.Linq;\n\npublic static class Solution\n{\n    public static int[] DedupeSorted(int[] nums)\n    {\n        var distinctNums = nums.Distinct().ToArray();\n        Array.Sort(distinctNums);\n        return distinctNums;\n    }\n}\n",
+   "steps": 1,
+   "searches": 0,
+   "trace": [
+    "ok"
+   ],
+   "last_feedback": "",
+   "tokens": 63,
+   "gen_s": 3.1
+  },
+  {
+   "lang": "csharp",
+   "task": "digit_sum",
+   "ok": true,
+   "state": "ok",
+   "fails": [],
+   "code": "using System;\n\npublic static class Solution\n{\n    public static int DigitSum(int n)\n    {\n        int sum = 0;\n        while (n > 0)\n        {\n            sum += n % 10;\n            n /= 10;\n        }\n        return sum;\n    }\n}\n",
+   "steps": 1,
+   "searches": 0,
+   "trace": [
+    "ok"
+   ],
+   "last_feedback": "",
+   "tokens": 68,
+   "gen_s": 2.5
+  },
+  {
+   "lang": "csharp",
+   "task": "direction_to",
+   "ok": true,
+   "state": "ok",
+   "fails": [],
+   "code": "using Godot;\n\npublic static class Solution\n{\n    public static Vector2 DirectionTo(Vector2 a, Vector2 b)\n    {\n        if (a == b)\n        {\n            return new Vector2(0, 0);\n        }\n\n        Vector2 direction = b - a;\n        return direction.Normalized();\n    }\n}\n",
+   "steps": 1,
+   "searches": 0,
+   "trace": [
+    "ok"
+   ],
+   "last_feedback": "",
+   "tokens": 73,
+   "gen_s": 2.9
+  },
+  {
+   "lang": "csharp",
+   "task": "fib",
+   "ok": true,
+   "state": "ok",
+   "fails": [],
+   "code": "using System;\n\npublic static class Solution\n{\n    public static int Fib(int n)\n    {\n        if (n <= 1)\n        {\n            return n;\n        }\n\n        int a = 0, b = 1, c;\n        for (int i = 2; i <= n; i++)\n        {\n            c = a + b;\n            a = b;\n            b = c;\n        }\n        return b;\n    }\n}\n",
+   "steps": 1,
+   "searches": 0,
+   "trace": [
+    "ok"
+   ],
+   "last_feedback": "",
+   "tokens": 98,
+   "gen_s": 2.9
+  },
+  {
+   "lang": "csharp",
+   "task": "fizzbuzz",
+   "ok": true,
+   "state": "ok",
+   "fails": [],
+   "code": "using System.Collections.Generic;\n\npublic static class Solution\n{\n    public static List<string> FizzBuzz(int n)\n    {\n        List<string> result = new List<string>();\n        for (int i = 1; i <= n; i++)\n        {\n            if (i % 3 == 0 && i % 5 == 0)\n                result.Add(\"FizzBuzz\");\n            else if (i % 3 == 0)\n                result.Add(\"Fizz\");\n            else if (i % 5 == 0)\n                result.Add(\"Buzz\");\n            else\n                result.Add(i.ToString());\n        }\n        return result;\n    }\n}\n",
+   "steps": 1,
+   "searches": 0,
+   "trace": [
+    "ok"
+   ],
+   "last_feedback": "",
+   "tokens": 138,
+   "gen_s": 4.1
+  },
+  {
+   "lang": "csharp",
+   "task": "gcd_list",
+   "ok": true,
+   "state": "ok",
+   "fails": [],
+   "code": "using System;\n\npublic static class Solution\n{\n    public static int GcdList(int[] nums)\n    {\n        if (nums.Length == 0) return 0;\n        if (nums.Length == 1) return nums[0];\n\n        int result = nums[0];\n        for (int i = 1; i < nums.Length; i++)\n        {\n            result = Gcd(result, nums[i]);\n        }\n        return result;\n    }\n\n    private static int Gcd(int a, int b)\n    {\n        while (b != 0)\n        {\n            int temp = b;\n            b = a % b;\n            a = temp;\n        }\n        return a;\n    }\n}\n",
+   "steps": 1,
+   "searches": 0,
+   "trace": [
+    "ok"
+   ],
+   "last_feedback": "",
+   "tokens": 150,
+   "gen_s": 3.3
+  },
+  {
+   "lang": "csharp",
+   "task": "is_anagram",
+   "ok": true,
+   "state": "ok",
+   "fails": [],
+   "code": "using System;\nusing System.Collections.Generic;\nusing System.Linq;\n\npublic static class Solution\n{\n    public static bool IsAnagram(string a, string b)\n    {\n        // Remove spaces and convert to lowercase\n        a = new string(a.Where(c => !char.IsWhiteSpace(c)).ToArray()).ToLower();\n        b = new string(b.Where(c => !char.IsWhiteSpace(c)).ToArray()).ToLower();\n\n        // Check if the sorted characters of both strings are equal\n        return new string(a.OrderBy(c => c).ToArray()) == new string(b.OrderBy(c => c).ToArray());\n    }\n}\n",
+   "steps": 1,
+   "searches": 0,
+   "trace": [
+    "ok"
+   ],
+   "last_feedback": "",
+   "tokens": 125,
+   "gen_s": 3.4
+  },
+  {
+   "lang": "csharp",
+   "task": "is_palindrome",
+   "ok": true,
+   "state": "ok",
+   "fails": [],
+   "code": "using System;\nusing System.Linq;\n\npublic static class Solution\n{\n    public static bool IsPalindrome(string s)\n    {\n        if (string.IsNullOrEmpty(s))\n        {\n            return true;\n        }\n\n        var cleaned = new string(s.Where(char.IsLetterOrDigit).ToArray()).ToLower();\n        var reversed = new string(cleaned.Reverse().ToArray());\n\n        return cleaned == reversed;\n    }\n}\n",
+   "steps": 1,
+   "searches": 0,
+   "trace": [
+    "ok"
+   ],
+   "last_feedback": "",
+   "tokens": 84,
+   "gen_s": 2.9
+  },
+  {
+   "lang": "csharp",
+   "task": "is_prime",
+   "ok": true,
+   "state": "ok",
+   "fails": [],
+   "code": "using System;\n\npublic static class Solution\n{\n    public static bool IsPrime(int n)\n    {\n        if (n <= 1) return false;\n        if (n == 2) return true;\n        if (n % 2 == 0) return false;\n\n        for (int i = 3; i <= Math.Sqrt(n); i += 2)\n        {\n            if (n % i == 0) return false;\n        }\n\n        return true;\n    }\n}\n",
+   "steps": 1,
+   "searches": 0,
+   "trace": [
+    "ok"
+   ],
+   "last_feedback": "",
+   "tokens": 106,
+   "gen_s": 2.9
+  },
+  {
+   "lang": "csharp",
+   "task": "lerp_vec",
+   "ok": true,
+   "state": "ok",
+   "fails": [],
+   "code": "using Godot;\n\npublic static class Solution\n{\n    public static Vector2 LerpVec(Vector2 a, Vector2 b, float t)\n    {\n        return new Vector2(\n            Mathf.Lerp(a.X, b.X, t),\n            Mathf.Lerp(a.Y, b.Y, t)\n        );\n    }\n}\n",
+   "steps": 2,
+   "searches": 0,
+   "trace": [
+    "compile_error",
+    "ok"
+   ],
+   "last_feedback": "It does not pass (compile_error):\nProgram.cs(14,24): error CS1501: No overload for method 'Lerp' takes 3 arguments\n",
+   "tokens": 121,
+   "gen_s": 5.7
+  },
+  {
+   "lang": "csharp",
+   "task": "limit_vec",
+   "ok": true,
+   "state": "ok",
+   "fails": [],
+   "code": "using Godot;\n\npublic static class Solution\n{\n    public static Vector2 LimitVec(Vector2 v, float maxLen)\n    {\n        if (v.Length() > maxLen)\n        {\n            return v.Normalized() * maxLen;\n        }\n        return v;\n    }\n}\n",
+   "steps": 1,
+   "searches": 0,
+   "trace": [
+    "ok"
+   ],
+   "last_feedback": "",
+   "tokens": 64,
+   "gen_s": 2.7
+  },
+  {
+   "lang": "csharp",
+   "task": "max_subarray",
+   "ok": true,
+   "state": "ok",
+   "fails": [],
+   "code": "using System;\n\npublic static class Solution\n{\n    public static int MaxSubarray(int[] nums)\n    {\n        if (nums.Length == 0) return 0;\n\n        int maxSoFar = nums[0];\n        int maxEndingHere = nums[0];\n\n        for (int i = 1; i < nums.Length; i++)\n        {\n            maxEndingHere = Math.Max(nums[i], maxEndingHere + nums[i]);\n            maxSoFar = Math.Max(maxSoFar, maxEndingHere);\n        }\n\n        return maxSoFar;\n    }\n}\n",
+   "steps": 1,
+   "searches": 0,
+   "trace": [
+    "ok"
+   ],
+   "last_feedback": "",
+   "tokens": 122,
+   "gen_s": 3.0
+  },
+  {
+   "lang": "csharp",
+   "task": "merge_intervals",
+   "ok": true,
+   "state": "ok",
+   "fails": [],
+   "code": "using System;\nusing System.Collections.Generic;\nusing System.Linq;\n\npublic static class Solution\n{\n    public static int[][] MergeIntervals(int[][] intervals)\n    {\n        if (intervals == null || intervals.Length <= 1)\n        {\n            return intervals;\n        }\n\n        // Sort intervals by start time\n        intervals = intervals.OrderBy(i => i[0]).ToArray();\n\n        List<int[]> merged = new List<int[]>();\n        int[] current = intervals[0];\n        merged.Add(current);\n\n        for (int i = 1; i < intervals.Length; i++)\n        {\n            int[] next = intervals[i];\n            if (current[1] >= next[0]) // Overlapping or touching intervals\n            {\n                // Merge intervals\n                current[1] = Math.Max(current[1], next[1]);\n            }\n            else\n            {\n                // Non-overlapping interval\n                current = next;\n                merged.Add(current);\n            }\n        }\n\n        return merged.ToArray();\n    }\n}\n",
+   "steps": 1,
+   "searches": 0,
+   "trace": [
+    "ok"
+   ],
+   "last_feedback": "",
+   "tokens": 210,
+   "gen_s": 4.3
+  },
+  {
+   "lang": "csharp",
+   "task": "middle",
+   "ok": true,
+   "state": "ok",
+   "fails": [],
+   "code": "using System;\n\npublic static class Solution\n{\n    public static int Middle(int[] nums)\n    {\n        if (nums.Length == 0)\n        {\n            return 0;\n        }\n\n        Array.Sort(nums);\n        int len = nums.Length;\n        int midIndex = len / 2;\n        return nums[midIndex];\n    }\n}\n",
+   "steps": 1,
+   "searches": 0,
+   "trace": [
+    "ok"
+   ],
+   "last_feedback": "",
+   "tokens": 75,
+   "gen_s": 2.8
+  },
+  {
+   "lang": "csharp",
+   "task": "move_toward_vec",
+   "ok": true,
+   "state": "ok",
+   "fails": [],
+   "code": "using Godot;\n\npublic static class Solution\n{\n    public static Vector2 MoveTowardVec(Vector2 cur, Vector2 target, float step)\n    {\n        Vector2 direction = target - cur;\n        float distance = direction.Length();\n        if (distance <= step)\n        {\n            return target;\n        }\n        else\n        {\n            return cur + direction.Normalized() * step;\n        }\n    }\n}\n",
+   "steps": 1,
+   "searches": 0,
+   "trace": [
+    "ok"
+   ],
+   "last_feedback": "",
+   "tokens": 90,
+   "gen_s": 2.8
+  },
+  {
+   "lang": "csharp",
+   "task": "pascal_row",
+   "ok": true,
+   "state": "ok",
+   "fails": [],
+   "code": "using System;\n\npublic static class Solution\n{\n    public static int[] PascalRow(int n)\n    {\n        int[] row = new int[n + 1];\n        row[0] = 1;\n\n        for (int i = 1; i <= n; i++)\n        {\n            row[i] = (int)((long)row[i - 1] * (n - i + 1) / i);\n        }\n\n        return row;\n    }\n}\n",
+   "steps": 1,
+   "searches": 0,
+   "trace": [
+    "ok"
+   ],
+   "last_feedback": "",
+   "tokens": 101,
+   "gen_s": 3.2
+  },
+  {
+   "lang": "csharp",
+   "task": "perp_vec",
+   "ok": true,
+   "state": "ok",
+   "fails": [],
+   "code": "using Godot;\n\npublic static class Solution\n{\n    public static Vector2 PerpVec(Vector2 v)\n    {\n        return new Vector2(v.Y, -v.X);\n    }\n}\n",
+   "steps": 1,
+   "searches": 0,
+   "trace": [
+    "ok"
+   ],
+   "last_feedback": "",
+   "tokens": 45,
+   "gen_s": 2.6
+  },
+  {
+   "lang": "csharp",
+   "task": "reflect_vec",
+   "ok": true,
+   "state": "ok",
+   "fails": [],
+   "code": "using Godot;\n\npublic static class Solution\n{\n    public static Vector2 ReflectVec(Vector2 v, Vector2 n)\n    {\n        float dotProduct = v.Dot(n);\n        Vector2 reflection = 2 * n * dotProduct - v;\n        return reflection;\n    }\n}\n",
+   "steps": 1,
+   "searches": 0,
+   "trace": [
+    "ok"
+   ],
+   "last_feedback": "",
+   "tokens": 64,
+   "gen_s": 2.6
+  },
+  {
+   "lang": "csharp",
+   "task": "reverse_words",
+   "ok": true,
+   "state": "ok",
+   "fails": [],
+   "code": "using Godot;\n\npublic static class Solution\n{\n    public static string ReverseWords(string s)\n    {\n        if (string.IsNullOrEmpty(s))\n        {\n            return \"\";\n        }\n\n        string[] words = s.Split(new char[] { ' ' }, StringSplitOptions.RemoveEmptyEntries);\n        Array.Reverse(words);\n        return string.Join(\" \", words);\n    }\n}\n",
+   "steps": 1,
+   "searches": 0,
+   "trace": [
+    "ok"
+   ],
+   "last_feedback": "",
+   "tokens": 74,
+   "gen_s": 2.6
+  },
+  {
+   "lang": "csharp",
+   "task": "roman_to_int",
+   "ok": true,
+   "state": "ok",
+   "fails": [],
+   "code": "using System;\nusing Godot;\n\npublic static class Solution\n{\n    public static int RomanToInt(string s)\n    {\n        if (string.IsNullOrEmpty(s)) return 0;\n\n        Dictionary<char, int> romanValues = new Dictionary<char, int>\n        {\n            {'I', 1},\n            {'V', 5},\n            {'X', 10},\n            {'L', 50},\n            {'C', 100},\n            {'D', 500},\n            {'M', 1000}\n        };\n\n        int result = 0;\n        int prevValue = 0;\n\n        for (int i = s.Length - 1; i >= 0; i--)\n        {\n            int value = romanValues[s[i]];\n            if (value < prevValue)\n            {\n                result -= value;\n            }\n            else\n            {\n                result += value;\n            }\n            prevValue = value;\n        }\n\n        return result;\n    }\n}\n",
+   "steps": 1,
+   "searches": 0,
+   "trace": [
+    "ok"
+   ],
+   "last_feedback": "",
+   "tokens": 207,
+   "gen_s": 4.1
+  },
+  {
+   "lang": "csharp",
+   "task": "rotate_around",
+   "ok": true,
+   "state": "ok",
+   "fails": [],
+   "code": "using Godot;\n\npublic static class Solution\n{\n    public static Vector2 RotateAround(Vector2 p, Vector2 c, float deg)\n    {\n        float rad = Mathf.DegToRad(deg);\n        Vector2 offset = p - c;\n        float x = offset.X * Mathf.Cos(rad) - offset.Y * Mathf.Sin(rad);\n        float y = offset.X * Mathf.Sin(rad) + offset.Y * Mathf.Cos(rad);\n        return c + new Vector2(x, y);\n    }\n}\n",
+   "steps": 2,
+   "searches": 0,
+   "trace": [
+    "compile_error",
+    "ok"
+   ],
+   "last_feedback": "It does not pass (compile_error):\nProgram.cs(14,27): error CS0117: 'Mathf' does not contain a definition for 'Deg2Rad'\n\nHints from the official documentation:\n`Mathf` has no `Deg2Rad`. Similar real members: DegToRad, RadToDeg, LerpAngle, Wrap, Lerp, Ease. Signatures: Godot.Mathf.DegToRad(System.Single); Godot.Mathf.RadToDeg(System.Single); Godot.Mathf.LerpAngle(System.Single,System.Single,System.Single)\n",
+   "tokens": 216,
+   "gen_s": 7.2
+  },
+  {
+   "lang": "csharp",
+   "task": "rotate_list",
+   "ok": true,
+   "state": "ok",
+   "fails": [],
+   "code": "using System;\n\npublic static class Solution\n{\n    public static int[] RotateList(int[] nums, int k)\n    {\n        if (nums.Length == 0)\n        {\n            return nums;\n        }\n\n        k = k % nums.Length;\n        if (k < 0)\n        {\n            k += nums.Length;\n        }\n\n        int[] result = new int[nums.Length];\n        for (int i = 0; i < nums.Length; i++)\n        {\n            result[(i + k) % nums.Length] = nums[i];\n        }\n\n        return result;\n    }\n}\n",
+   "steps": 1,
+   "searches": 0,
+   "trace": [
+    "ok"
+   ],
+   "last_feedback": "",
+   "tokens": 127,
+   "gen_s": 3.1
+  },
+  {
+   "lang": "csharp",
+   "task": "scale_to_length",
+   "ok": true,
+   "state": "ok",
+   "fails": [],
+   "code": "using Godot;\n\npublic static class Solution\n{\n    public static Vector2 ScaleToLength(Vector2 v, float len)\n    {\n        if (v.Length() == 0)\n        {\n            return new Vector2(0, 0);\n        }\n        return v.Normalized() * len;\n    }\n}\n",
+   "steps": 1,
+   "searches": 0,
+   "trace": [
+    "ok"
+   ],
+   "last_feedback": "",
+   "tokens": 70,
+   "gen_s": 2.6
+  },
+  {
+   "lang": "csharp",
+   "task": "second_largest",
+   "ok": true,
+   "state": "ok",
+   "fails": [],
+   "code": "using System;\nusing System.Linq;\n\npublic static class Solution\n{\n    public static int SecondLargest(int[] nums)\n    {\n        if (nums == null || nums.Length < 2)\n        {\n            return -1;\n        }\n\n        var distinctNums = nums.Distinct().ToArray();\n        if (distinctNums.Length < 2)\n        {\n            return -1;\n        }\n\n        Array.Sort(distinctNums);\n        return distinctNums[distinctNums.Length - 2];\n    }\n}\n",
+   "steps": 1,
+   "searches": 0,
+   "trace": [
+    "ok"
+   ],
+   "last_feedback": "",
+   "tokens": 112,
+   "gen_s": 3.2
+  },
+  {
+   "lang": "csharp",
+   "task": "sign_vec",
+   "ok": true,
+   "state": "ok",
+   "fails": [],
+   "code": "using Godot;\n\npublic static class Solution\n{\n    public static Vector2 SignVec(Vector2 v)\n    {\n        return new Vector2(Mathf.Sign(v.X), Mathf.Sign(v.Y));\n    }\n}\n",
+   "steps": 1,
+   "searches": 0,
+   "trace": [
+    "ok"
+   ],
+   "last_feedback": "",
+   "tokens": 48,
+   "gen_s": 2.4
+  },
+  {
+   "lang": "csharp",
+   "task": "snap_to_grid",
+   "ok": false,
+   "state": "ok",
+   "fails": [
+    "snap_to_grid([4, 6], 8.0) -> got 0.000,8.000, expected 8.000,8.000"
+   ],
+   "code": "using Godot;\n\npublic static class Solution\n{\n    public static Vector2 SnapToGrid(Vector2 v, float cell)\n    {\n        return new Vector2(\n            Mathf.Round(v.X / cell) * cell,\n            Mathf.Round(v.Y / cell) * cell\n        );\n    }\n}\n",
+   "steps": 5,
+   "searches": 0,
+   "trace": [
+    "ok",
+    "ok",
+    "ok",
+    "ok",
+    "ok"
+   ],
+   "last_feedback": "It does not pass (ok):\nsnap_to_grid([4, 6], 8.0) -> got 0.000,8.000, expected 8.000,8.000\n\nYour code is identical to the previous attempt; change the approach.\n",
+   "tokens": 330,
+   "gen_s": 12.7
+  },
+  {
+   "lang": "csharp",
+   "task": "title_case",
+   "ok": true,
+   "state": "ok",
+   "fails": [],
+   "code": "using System;\n\npublic static class Solution\n{\n    public static string TitleCase(string s)\n    {\n        if (string.IsNullOrEmpty(s))\n        {\n            return s;\n        }\n\n        string[] words = s.Split(' ');\n        for (int i = 0; i < words.Length; i++)\n        {\n            if (words[i].Length > 0)\n            {\n                words[i] = char.ToUpper(words[i][0]) + words[i].Substring(1).ToLower();\n            }\n        }\n\n        return string.Join(\" \", words);\n    }\n}\n",
+   "steps": 1,
+   "searches": 0,
+   "trace": [
+    "ok"
+   ],
+   "last_feedback": "",
+   "tokens": 118,
+   "gen_s": 3.0
+  },
+  {
+   "lang": "csharp",
+   "task": "to_binary",
+   "ok": true,
+   "state": "ok",
+   "fails": [],
+   "code": "using System;\n\npublic static class Solution\n{\n    public static string ToBinary(int n)\n    {\n        if (n == 0) return \"0\";\n        \n        string binary = \"\";\n        while (n > 0)\n        {\n            binary = (n % 2) + binary;\n            n /= 2;\n        }\n        \n        return binary;\n    }\n}\n",
+   "steps": 1,
+   "searches": 0,
+   "trace": [
+    "ok"
+   ],
+   "last_feedback": "",
+   "tokens": 82,
+   "gen_s": 2.9
+  },
+  {
+   "lang": "csharp",
+   "task": "top_words",
+   "ok": false,
+   "state": "ok",
+   "fails": [
+    "top_words(\"Hello hello, world!\", 1) -> got [\"l\"], expected [\"hello\"]",
+    "top_words(\"the cat the dog the end cat\", 2) -> got [\"t\",\"e \"], expected [\"the\",\"cat\"]",
+    "top_words(\"It's it's IT\", 2) -> got [\"i\",\"s \"], expected [\"it\",\"s\"]"
+   ],
+   "code": "using System;\nusing System.Collections.Generic;\nusing System.Linq;\n\npublic static class Solution\n{\n    public static List<string> TopWords(string text, int n)\n    {\n        // Remove non-letter characters and convert to lowercase\n        var words = new List<string>();\n        foreach (char c in text.ToLower())\n        {\n            if (char.IsLetter(c))\n            {\n                words.Add(c.ToString());\n            }\n            else if (words.Count > 0 && char.IsLetter(words[words.Count - 1][0]))\n            {\n                words[words.Count - 1] += c.ToString();\n            }\n        }\n\n        // Count the frequency of each word\n        var wordCounts = new Dictionary<string, int>();\n        foreach (string word in words)\n        {\n            if (wordCounts.ContainsKey(word))\n            {\n                wordCounts[word]++;\n            }\n            else\n            {\n                wordCounts[word] = 1;\n            }\n        }\n\n        // Sort by frequency (descending) and then alphabetically\n        var sortedWords = wordCounts.OrderByDescending(pair => pair.Value)\n                                     .ThenBy(pair => pair.Key)\n                                     .Take(n)\n                                     .Select(pair => pair.Key)\n                                     .ToList();\n\n        return sortedWords;\n    }\n}\n",
+   "steps": 5,
+   "searches": 0,
+   "trace": [
+    "compile_error",
+    "compile_error",
+    "ok",
+    "ok",
+    "ok"
+   ],
+   "last_feedback": "It does not pass (ok):\ntop_words(\"Hello hello, world!\", 1) -> got [\"l\"], expected [\"hello\"]\n\nYour code is identical to the previous attempt; change the approach.\n",
+   "tokens": 1069,
+   "gen_s": 19.2
+  },
+  {
+   "lang": "csharp",
+   "task": "two_sum",
+   "ok": true,
+   "state": "ok",
+   "fails": [],
+   "code": "using System;\n\npublic static class Solution\n{\n    public static int[] TwoSum(int[] nums, int target)\n    {\n        Dictionary<int, int> numIndices = new Dictionary<int, int>();\n        \n        for (int i = 0; i < nums.Length; i++)\n        {\n            int complement = target - nums[i];\n            if (numIndices.ContainsKey(complement))\n            {\n                return new int[] { numIndices[complement], i };\n            }\n            numIndices[nums[i]] = i;\n        }\n        \n        return new int[] { };\n    }\n}\n",
+   "steps": 1,
+   "searches": 0,
+   "trace": [
+    "ok"
+   ],
+   "last_feedback": "",
+   "tokens": 124,
+   "gen_s": 3.1
+  },
+  {
+   "lang": "csharp",
+   "task": "wrap_index",
+   "ok": true,
+   "state": "ok",
+   "fails": [],
+   "code": "using Godot;\n\npublic static class Solution\n{\n    public static int WrapIndex(int i, int n)\n    {\n        return Mathf.PosMod(i, n);\n    }\n}\n",
+   "steps": 1,
+   "searches": 0,
+   "trace": [
+    "ok"
+   ],
+   "last_feedback": "",
+   "tokens": 42,
+   "gen_s": 2.5
+  },
+  {
+   "lang": "gdscript",
+   "task": "balanced",
+   "ok": true,
+   "state": "ok",
+   "fails": [],
+   "code": "extends RefCounted\n\nstatic func balanced(s: String) -> bool:\n    var stack = []\n    var mapping = {\n        ')' : '(',\n        ']' : '[',\n        '}' : '{'\n    }\n    \n    for char in s:\n        if char == '(' or char == '[' or char == '{':\n            stack.append(char)\n        elif char == ')' or char == ']' or char == '}':\n            if stack.is_empty() or stack.pop_back() != mapping[char]:\n                return false\n    \n    return stack.is_empty()\n",
+   "steps": 2,
+   "searches": 0,
+   "trace": [
+    "compile_error",
+    "ok"
+   ],
+   "last_feedback": "It does not pass (compile_error):\nSCRIPT ERROR: Parse Error: Cannot find member \"is_in\" in base \"String\".\n   at: GDScript::reload (res://sol.gd:12)\nSCRIPT ERROR: Parse Error: Function \"is_in()\" not found in base String.\n   at: GDScript::reload (res://sol.gd:12)\nSCRIPT ERROR: Parse Error: Cannot find member \"is_in\" in base \"String\".\n   at: GDScript::reload (res://sol.gd:14)\nSCRIPT ERROR: Parse Error: Function \"is_in()\" not found in base String.\n   at: GDScript::reload (res://sol.gd:14)\nERROR: Failed to load script \"res://sol.gd\" with error \"Parse error\".\n   at: load (modules/gdscript/gdscript_resource_format.cpp:46)\nSCRIPT ERROR: Invalid call. Nonexistent function 'balanced' in base 'GDScript'.\n   at: _init (res://main.gd:5)\n\nHints from the official documentation:\n`String` has no `is_in`. Similar real members: idx_int, is_valid_int, to_int, String, sum_String, bin_to_int. Signatures: String.idx_int; String.is_valid_int; String.to_int\n",
+   "tokens": 220,
+   "gen_s": 6.3
+  },
+  {
+   "lang": "gdscript",
+   "task": "bounce",
+   "ok": true,
+   "state": "ok",
+   "fails": [],
+   "code": "extends RefCounted\n\nstatic func bounce(v: Vector2, normal: Vector2) -> Vector2:\n    var dot_product = v.dot(normal)\n    var reflection = v - 2 * dot_product * normal\n    return reflection\n",
+   "steps": 1,
+   "searches": 0,
+   "trace": [
+    "ok"
+   ],
+   "last_feedback": "",
+   "tokens": 55,
+   "gen_s": 2.6
+  },
+  {
+   "lang": "gdscript",
+   "task": "caesar",
+   "ok": false,
+   "state": "compile_error",
+   "fails": [
+    "caesar(\"abc\", 1) -> got (no output), expected \"bcd\"",
+    "caesar(\"Zz\", 1) -> got (no output), expected \"Aa\"",
+    "caesar(\"Hello, World!\", 3) -> got (no output), expected \"Khoor, Zruog!\""
+   ],
+   "code": "extends RefCounted\n\nstatic func caesar(s: String, shift: int) -> String:\n    var result = \"\"\n    for char in s:\n        if char.is_ascii_alpha():\n            var base = char.is_ascii_upper() ? 'A'.unicode_at(0) : 'a'.unicode_at(0)\n            var offset = char.unicode_at(0) - base\n            var shifted = (offset + shift) % 26\n            result += String.chr(base + shifted)\n        else:\n            result += char\n    return result\n",
+   "steps": 5,
+   "searches": 0,
+   "trace": [
+    "compile_error",
+    "compile_error",
+    "compile_error",
+    "compile_error",
+    "compile_error"
+   ],
+   "last_feedback": "It does not pass (compile_error):\nSCRIPT ERROR: Parse Error: Unexpected \"?\" in source. If you want a ternary operator, use \"truthy_value if true_condition else falsy_value\".\n   at: GDScript::reload (res://sol.gd:7)\nERROR: Failed to load script \"res://sol.gd\" with error \"Parse error\".\n   at: load (modules/gdscript/gdscript_resource_format.cpp:46)\nSCRIPT ERROR: Invalid call. Nonexistent function 'caesar' in base 'GDScript'.\n   at: _init (res://main.gd:5)\n\nHints from the official documentation:\nGDScript has no `cond ? a : b`. Write `a if cond else b`.\n",
+   "tokens": 601,
+   "gen_s": 14.6
+  },
+  {
+   "lang": "gdscript",
+   "task": "chunk_list",
+   "ok": true,
+   "state": "ok",
+   "fails": [],
+   "code": "extends RefCounted\n\nstatic func chunk_list(nums: Array, size: int) -> Array:\n    var result = []\n    var i = 0\n    while i < nums.size():\n        result.append(nums.slice(i, i + size))\n        i += size\n    return result\n",
+   "steps": 1,
+   "searches": 0,
+   "trace": [
+    "ok"
+   ],
+   "last_feedback": "",
+   "tokens": 65,
+   "gen_s": 2.8
+  },
+  {
+   "lang": "gdscript",
+   "task": "clamp_vec",
+   "ok": true,
+   "state": "ok",
+   "fails": [],
+   "code": "extends RefCounted\n\nstatic func clamp_vec(v: Vector2, lo: Vector2, hi: Vector2) -> Vector2:\n    return Vector2(clamp(v.x, lo.x, hi.x), clamp(v.y, lo.y, hi.y))\n",
+   "steps": 1,
+   "searches": 0,
+   "trace": [
+    "ok"
+   ],
+   "last_feedback": "",
+   "tokens": 59,
+   "gen_s": 2.5
+  },
+  {
+   "lang": "gdscript",
+   "task": "common_prefix",
+   "ok": true,
+   "state": "ok",
+   "fails": [],
+   "code": "extends RefCounted\n\nstatic func common_prefix(a: String, b: String) -> String:\n    var min_length = min(a.length(), b.length())\n    var i = 0\n    while i < min_length and a[i] == b[i]:\n        i += 1\n    return a.substr(0, i)\n",
+   "steps": 1,
+   "searches": 0,
+   "trace": [
+    "ok"
+   ],
+   "last_feedback": "",
+   "tokens": 74,
+   "gen_s": 2.8
+  },
+  {
+   "lang": "gdscript",
+   "task": "count_char",
+   "ok": true,
+   "state": "ok",
+   "fails": [],
+   "code": "extends RefCounted\n\nstatic func count_char(s: String, c: String) -> int:\n    var count = 0\n    for char in s:\n        if char == c:\n            count += 1\n    return count\n",
+   "steps": 1,
+   "searches": 0,
+   "trace": [
+    "ok"
+   ],
+   "last_feedback": "",
+   "tokens": 55,
+   "gen_s": 2.5
+  },
+  {
+   "lang": "gdscript",
+   "task": "count_vowels",
+   "ok": true,
+   "state": "ok",
+   "fails": [],
+   "code": "extends RefCounted\n\nstatic func count_vowels(s: String) -> int:\n    var count = 0\n    var vowels = \"aeiou\"\n    for char in s:\n        if vowels.find(char.to_lower()) != -1:\n            count += 1\n    return count\n",
+   "steps": 1,
+   "searches": 0,
+   "trace": [
+    "ok"
+   ],
+   "last_feedback": "",
+   "tokens": 67,
+   "gen_s": 2.8
+  },
+  {
+   "lang": "gdscript",
+   "task": "dedupe_sorted",
+   "ok": true,
+   "state": "ok",
+   "fails": [],
+   "code": "extends RefCounted\n\nstatic func dedupe_sorted(nums: Array) -> Array:\n    var unique_nums = {}\n    for num in nums:\n        unique_nums[num] = true\n    var sorted_keys = unique_nums.keys()\n    sorted_keys.sort()\n    return sorted_keys\n",
+   "steps": 3,
+   "searches": 0,
+   "trace": [
+    "ok",
+    "compile_error",
+    "ok"
+   ],
+   "last_feedback": "It does not pass (compile_error):\nSCRIPT ERROR: Parse Error: Cannot get return value of call to \"sort()\" because it returns \"void\".\n   at: GDScript::reload (res://sol.gd:7)\nSCRIPT ERROR: Parse Error: Cannot return value of type \"null\" because the function return type is \"Array\".\n   at: GDScript::reload (res://sol.gd:7)\nERROR: Failed to load script \"res://sol.gd\" with error \"Parse error\".\n   at: load (modules/gdscript/gdscript_resource_format.cpp:46)\nSCRIPT ERROR: Invalid call. Nonexistent function 'dedupe_sorted' in base 'GDScript'.\n   at: _init (res://main.gd:5)\n",
+   "tokens": 169,
+   "gen_s": 8.0
+  },
+  {
+   "lang": "gdscript",
+   "task": "digit_sum",
+   "ok": true,
+   "state": "ok",
+   "fails": [],
+   "code": "extends RefCounted\n\nstatic func digit_sum(n: int) -> int:\n    var sum = 0\n    while n > 0:\n        sum += n % 10\n        n = n / 10  # Use regular division for integer division\n    return sum\n",
+   "steps": 2,
+   "searches": 0,
+   "trace": [
+    "compile_error",
+    "ok"
+   ],
+   "last_feedback": "It does not pass (compile_error):\nSCRIPT ERROR: Parse Error: Expected expression after \"/\" operator.\n   at: GDScript::reload (res://sol.gd:7)\nERROR: Failed to load script \"res://sol.gd\" with error \"Parse error\".\n   at: load (modules/gdscript/gdscript_resource_format.cpp:46)\nSCRIPT ERROR: Invalid call. Nonexistent function 'digit_sum' in base 'GDScript'.\n   at: _init (res://main.gd:5)\n\nHints from the official documentation:\nGDScript has no `//`: with two integers `/` already does integer division.\n",
+   "tokens": 124,
+   "gen_s": 5.6
+  },
+  {
+   "lang": "gdscript",
+   "task": "direction_to",
+   "ok": true,
+   "state": "ok",
+   "fails": [],
+   "code": "extends RefCounted\n\nstatic func direction_to(a: Vector2, b: Vector2) -> Vector2:\n    if a == b:\n        return Vector2(0, 0)\n    else:\n        return (b - a).normalized()\n",
+   "steps": 1,
+   "searches": 0,
+   "trace": [
+    "ok"
+   ],
+   "last_feedback": "",
+   "tokens": 57,
+   "gen_s": 2.5
+  },
+  {
+   "lang": "gdscript",
+   "task": "fib",
+   "ok": true,
+   "state": "ok",
+   "fails": [],
+   "code": "extends RefCounted\n\nstatic func fib(n: int) -> int:\n    if n == 0:\n        return 0\n    elif n == 1:\n        return 1\n    \n    var a = 0\n    var b = 1\n    for i in range(2, n + 1):\n        var temp = a + b\n        a = b\n        b = temp\n    return b\n",
+   "steps": 1,
+   "searches": 0,
+   "trace": [
+    "ok"
+   ],
+   "last_feedback": "",
+   "tokens": 94,
+   "gen_s": 2.9
+  },
+  {
+   "lang": "gdscript",
+   "task": "fizzbuzz",
+   "ok": true,
+   "state": "ok",
+   "fails": [],
+   "code": "extends RefCounted\n\nstatic func fizzbuzz(n: int) -> Array:\n    var result = []\n    for i in range(1, n + 1):\n        if i % 3 == 0 and i % 5 == 0:\n            result.append(\"FizzBuzz\")\n        elif i % 3 == 0:\n            result.append(\"Fizz\")\n        elif i % 5 == 0:\n            result.append(\"Buzz\")\n        else:\n            result.append(str(i))\n    return result\n",
+   "steps": 1,
+   "searches": 0,
+   "trace": [
+    "ok"
+   ],
+   "last_feedback": "",
+   "tokens": 110,
+   "gen_s": 3.0
+  },
+  {
+   "lang": "gdscript",
+   "task": "gcd_list",
+   "ok": true,
+   "state": "ok",
+   "fails": [],
+   "code": "extends RefCounted\n\nstatic func gcd_list(nums: Array) -> int:\n    if nums.is_empty():\n        return 0\n    var result = nums[0]\n    for num in nums.slice(1, nums.size()):\n        result = gcd(result, num)\n    return result\n\nstatic func gcd(a: int, b: int) -> int:\n    while b != 0:\n        var temp = b\n        b = a % b\n        a = temp\n    return a\n",
+   "steps": 1,
+   "searches": 0,
+   "trace": [
+    "ok"
+   ],
+   "last_feedback": "",
+   "tokens": 108,
+   "gen_s": 3.1
+  },
+  {
+   "lang": "gdscript",
+   "task": "is_anagram",
+   "ok": false,
+   "state": "compile_error",
+   "fails": [
+    "is_anagram(\"Listen\", \"Silent\") -> got (no output), expected true",
+    "is_anagram(\"abc\", \"abd\") -> got (no output), expected false",
+    "is_anagram(\"\", \"\") -> got (no output), expected true"
+   ],
+   "code": "extends RefCounted\n\nstatic func is_anagram(a: String, b: String) -> bool:\n    var cleaned_a = a.to_lower().replace(\" \", \"\")\n    var cleaned_b = b.to_lower().replace(\" \", \"\")\n    \n    if cleaned_a.length() != cleaned_b.length():\n        return false\n    \n    var count_a = {}\n    var count_b = {}\n    \n    for char in cleaned_a:\n        count_a[char] = count_a.get(char, 0) + 1\n    \n    for char in cleaned_b:\n        count_b[char] = count_b.get(char, 0) + 1\n    \n    for char in count_a.keys():\n        if count_a[char] != count_b[char]:\n            return false\n    \n    return true\n",
+   "steps": 5,
+   "searches": 0,
+   "trace": [
+    "compile_error",
+    "compile_error",
+    "compile_error",
+    "compile_error",
+    "compile_error"
+   ],
+   "last_feedback": "It does not pass (compile_error):\nSCRIPT ERROR: Invalid access to property or key 'c' on a base object of type 'Dictionary'.\n   at: is_anagram (res://sol.gd:20)\n",
+   "tokens": 859,
+   "gen_s": 16.8
+  },
+  {
+   "lang": "gdscript",
+   "task": "is_palindrome",
+   "ok": false,
+   "state": "ok",
+   "fails": [
+    "is_palindrome(\"A man, a plan, a canal: Panama\") -> got false, expected true"
+   ],
+   "code": "extends RefCounted\n\nstatic func is_palindrome(s: String) -> bool:\n    var cleaned = s.to_lower().replace(\" \", \"\").replace(\"[^a-z0-9]\", \"\")\n    var reversed = \"\"\n    for char in cleaned:\n        reversed = char + reversed\n    return cleaned == reversed\n",
+   "steps": 4,
+   "searches": 0,
+   "trace": [
+    "compile_error",
+    "compile_error",
+    "compile_error",
+    "ok"
+   ],
+   "last_feedback": "It does not pass (compile_error):\nSCRIPT ERROR: Invalid call. Nonexistent function 'reversed' in base 'String'.\n   at: is_palindrome (res://sol.gd:5)\nSCRIPT ERROR: Invalid call. Nonexistent function 'reversed' in base 'String'.\n   at: is_palindrome (res://sol.gd:5)\n\nYour code is identical to the previous attempt; change the approach.\n",
+   "tokens": 229,
+   "gen_s": 11.2
+  },
+  {
+   "lang": "gdscript",
+   "task": "is_prime",
+   "ok": true,
+   "state": "ok",
+   "fails": [],
+   "code": "extends RefCounted\n\nstatic func is_prime(n: int) -> bool:\n    if n < 2:\n        return false\n    for i in range(2, int(n**0.5) + 1):\n        if n % i == 0:\n            return false\n    return true\n",
+   "steps": 1,
+   "searches": 0,
+   "trace": [
+    "ok"
+   ],
+   "last_feedback": "",
+   "tokens": 69,
+   "gen_s": 2.5
+  },
+  {
+   "lang": "gdscript",
+   "task": "lerp_vec",
+   "ok": true,
+   "state": "ok",
+   "fails": [],
+   "code": "extends RefCounted\n\nstatic func lerp_vec(a: Vector2, b: Vector2, t: float) -> Vector2:\n    return a.lerp(b, t)\n",
+   "steps": 2,
+   "searches": 0,
+   "trace": [
+    "compile_error",
+    "ok"
+   ],
+   "last_feedback": "It does not pass (compile_error):\nSCRIPT ERROR: Parse Error: Cannot find member \"linear_interpolate\" in base \"Vector2\".\n   at: GDScript::reload (res://sol.gd:4)\nSCRIPT ERROR: Parse Error: Function \"linear_interpolate()\" not found in base Vector2. Did you mean to use \"lerp()\"?\n   at: GDScript::reload (res://sol.gd:4)\nERROR: Failed to load script \"res://sol.gd\" with error \"Parse error\".\n   at: load (modules/gdscript/gdscript_resource_format.cpp:46)\nSCRIPT ERROR: Invalid call. Nonexistent function 'lerp_vec' in base 'GDScript'.\n   at: _init (res://main.gd:5)\n\nHints from the official documentation:\n`Vector2` has no `linear_interpolate`. Similar real members: bezier_interpolate, cubic_interpolate, cubic_interpolate_in_time, min_axis_index, rotated, mul_int. Signatures: Vector2.bezier_interpolate; Vector2.cubic_interpolate; Vector2.cubic_interpolate_in_time\n",
+   "tokens": 87,
+   "gen_s": 5.1
+  },
+  {
+   "lang": "gdscript",
+   "task": "limit_vec",
+   "ok": true,
+   "state": "ok",
+   "fails": [],
+   "code": "extends RefCounted\n\nstatic func limit_vec(v: Vector2, max_len: float) -> Vector2:\n    if v.length() > max_len:\n        return v.normalized() * max_len\n    else:\n        return v\n",
+   "steps": 1,
+   "searches": 0,
+   "trace": [
+    "ok"
+   ],
+   "last_feedback": "",
+   "tokens": 54,
+   "gen_s": 2.6
+  },
+  {
+   "lang": "gdscript",
+   "task": "max_subarray",
+   "ok": true,
+   "state": "ok",
+   "fails": [],
+   "code": "extends RefCounted\n\nstatic func max_subarray(nums: Array) -> int:\n    if nums.is_empty():\n        return 0\n    \n    var max_current = nums[0]\n    var max_global = nums[0]\n    \n    for i in range(1, nums.size()):\n        max_current = max(nums[i], max_current + nums[i])\n        if max_current > max_global:\n            max_global = max_current\n    \n    return max_global\n",
+   "steps": 1,
+   "searches": 0,
+   "trace": [
+    "ok"
+   ],
+   "last_feedback": "",
+   "tokens": 98,
+   "gen_s": 3.1
+  },
+  {
+   "lang": "gdscript",
+   "task": "merge_intervals",
+   "ok": true,
+   "state": "ok",
+   "fails": [],
+   "code": "extends RefCounted\n\nstatic func merge_intervals(iv: Array) -> Array:\n    if iv.is_empty():\n        return []\n\n    iv.sort()\n    var merged = [iv[0]]\n    for i in range(1, iv.size()):\n        var current = iv[i]\n        var last_merged = merged[merged.size() - 1]\n        if current[0] <= last_merged[1]:\n            merged[merged.size() - 1] = [last_merged[0], max(last_merged[1], current[1])]\n        else:\n            merged.append(current)\n    return merged\n",
+   "steps": 1,
+   "searches": 0,
+   "trace": [
+    "ok"
+   ],
+   "last_feedback": "",
+   "tokens": 127,
+   "gen_s": 5.6
+  },
+  {
+   "lang": "gdscript",
+   "task": "middle",
+   "ok": true,
+   "state": "ok",
+   "fails": [],
+   "code": "extends RefCounted\n\nstatic func middle(nums: Array) -> int:\n    if nums.is_empty():\n        return 0\n    \n    nums.sort()\n    var mid_index = nums.size() / 2\n    return nums[mid_index]\n",
+   "steps": 2,
+   "searches": 0,
+   "trace": [
+    "compile_error",
+    "ok"
+   ],
+   "last_feedback": "It does not pass (compile_error):\nSCRIPT ERROR: Parse Error: Expected expression after \"/\" operator.\n   at: GDScript::reload (res://sol.gd:8)\nERROR: Failed to load script \"res://sol.gd\" with error \"Parse error\".\n   at: load (modules/gdscript/gdscript_resource_format.cpp:46)\nSCRIPT ERROR: Invalid call. Nonexistent function 'middle' in base 'GDScript'.\n   at: _init (res://main.gd:5)\n\nHints from the official documentation:\nGDScript has no `//`: with two integers `/` already does integer division.\n",
+   "tokens": 108,
+   "gen_s": 5.2
+  },
+  {
+   "lang": "gdscript",
+   "task": "move_toward_vec",
+   "ok": true,
+   "state": "ok",
+   "fails": [],
+   "code": "extends RefCounted\n\nstatic func move_toward_vec(cur: Vector2, target: Vector2, step: float) -> Vector2:\n    var direction = target - cur\n    var distance = direction.length()\n    \n    if distance <= step:\n        return target\n    else:\n        return cur + direction.normalized() * step\n",
+   "steps": 1,
+   "searches": 0,
+   "trace": [
+    "ok"
+   ],
+   "last_feedback": "",
+   "tokens": 74,
+   "gen_s": 2.7
+  },
+  {
+   "lang": "gdscript",
+   "task": "pascal_row",
+   "ok": false,
+   "state": "ok",
+   "fails": [
+    "pascal_row(3) -> got [1,1,1,1], expected [1,3,3,1]",
+    "pascal_row(2) -> got [1,1,1], expected [1,2,1]",
+    "pascal_row(5) -> got [1,1,1,1,1,1], expected [1,5,10,10,5,1]"
+   ],
+   "code": "extends RefCounted\n\nstatic func pascal_row(n: int) -> Array:\n    if n == 0:\n        return [1]\n    \n    var row = [1]\n    for i in range(1, n + 1):\n        var value = 1\n        for j in range(1, i + 1):\n            value = value * (i - j + 1) / j\n        row.append(value)\n    \n    return row\n",
+   "steps": 5,
+   "searches": 0,
+   "trace": [
+    "compile_error",
+    "compile_error",
+    "ok",
+    "compile_error",
+    "ok"
+   ],
+   "last_feedback": "It does not pass (ok):\npascal_row(3) -> got [1,1,1,1], expected [1,3,3,1]\n",
+   "tokens": 492,
+   "gen_s": 14.1
+  },
+  {
+   "lang": "gdscript",
+   "task": "perp_vec",
+   "ok": true,
+   "state": "ok",
+   "fails": [],
+   "code": "extends RefCounted\n\nstatic func perp_vec(v: Vector2) -> Vector2:\n    return Vector2(v.y, -v.x)\n",
+   "steps": 1,
+   "searches": 0,
+   "trace": [
+    "ok"
+   ],
+   "last_feedback": "",
+   "tokens": 36,
+   "gen_s": 2.4
+  },
+  {
+   "lang": "gdscript",
+   "task": "reflect_vec",
+   "ok": true,
+   "state": "ok",
+   "fails": [],
+   "code": "extends RefCounted\n\nstatic func reflect_vec(v: Vector2, n: Vector2) -> Vector2:\n    var dot_product = v.dot(n)\n    var reflection = 2 * n * dot_product - v\n    return reflection\n",
+   "steps": 1,
+   "searches": 0,
+   "trace": [
+    "ok"
+   ],
+   "last_feedback": "",
+   "tokens": 56,
+   "gen_s": 2.7
+  },
+  {
+   "lang": "gdscript",
+   "task": "reverse_words",
+   "ok": false,
+   "state": "compile_error",
+   "fails": [
+    "reverse_words(\"hello cruel world\") -> got (no output), expected \"world cruel hello\"",
+    "reverse_words(\"one\") -> got (no output), expected \"one\"",
+    "reverse_words(\"\") -> got (no output), expected \"\""
+   ],
+   "code": "extends RefCounted\n\nstatic func reverse_words(s: String) -> String:\n    var words = s.split(\" \")\n    var reversed_words = \"\"\n    for word in words:\n        reversed_words = word + \" \" + reversed_words\n    return reversed_words.trim()  # Remove the leading space\n",
+   "steps": 5,
+   "searches": 0,
+   "trace": [
+    "compile_error",
+    "compile_error",
+    "compile_error",
+    "compile_error",
+    "compile_error"
+   ],
+   "last_feedback": "It does not pass (compile_error):\nSCRIPT ERROR: Invalid call. Nonexistent function 'trim' in base 'String'.\n   at: reverse_words (res://sol.gd:8)\nSCRIPT ERROR: Invalid call. Nonexistent function 'trim' in base 'String'.\n   at: reverse_words (res://sol.gd:8)\n",
+   "tokens": 272,
+   "gen_s": 13.1
+  },
+  {
+   "lang": "gdscript",
+   "task": "roman_to_int",
+   "ok": true,
+   "state": "ok",
+   "fails": [],
+   "code": "extends RefCounted\n\nstatic func roman_to_int(s: String) -> int:\n    var roman_map = {\n        \"I\": 1,\n        \"V\": 5,\n        \"X\": 10,\n        \"L\": 50,\n        \"C\": 100,\n        \"D\": 500,\n        \"M\": 1000,\n        \"IV\": 4,\n        \"IX\": 9,\n        \"XL\": 40,\n        \"XC\": 90,\n        \"CD\": 400,\n        \"CM\": 900\n    }\n    \n    var total = 0\n    var i = 0\n    \n    while i < s.length():\n        if i + 1 < s.length() and s.substr(i, 2) in roman_map:\n            total += roman_map[s.substr(i, 2)]\n            i += 2\n        else:\n            total += roman_map[s[i]]\n            i += 1\n    \n    return total\n",
+   "steps": 3,
+   "searches": 0,
+   "trace": [
+    "compile_error",
+    "ok",
+    "ok"
+   ],
+   "last_feedback": "It does not pass (ok):\nroman_to_int(\"IV\") -> got 6, expected 4\n",
+   "tokens": 520,
+   "gen_s": 10.6
+  },
+  {
+   "lang": "gdscript",
+   "task": "rotate_around",
+   "ok": true,
+   "state": "ok",
+   "fails": [],
+   "code": "extends RefCounted\n\nstatic func rotate_around(p: Vector2, c: Vector2, deg: float) -> Vector2:\n    var radians = deg_to_rad(deg)\n    var dx = p.x - c.x\n    var dy = p.y - c.y\n    var x = dx * cos(radians) - dy * sin(radians)\n    var y = dx * sin(radians) + dy * cos(radians)\n    return Vector2(x + c.x, y + c.y)\n",
+   "steps": 1,
+   "searches": 0,
+   "trace": [
+    "ok"
+   ],
+   "last_feedback": "",
+   "tokens": 111,
+   "gen_s": 2.9
+  },
+  {
+   "lang": "gdscript",
+   "task": "rotate_list",
+   "ok": false,
+   "state": "compile_error",
+   "fails": [
+    "rotate_list([1, 2, 3, 4, 5], 2) -> got (no output), expected [4,5,1,2,3]",
+    "rotate_list([1, 2], 0) -> got (no output), expected [1,2]",
+    "rotate_list([], 3) -> got (no output), expected []"
+   ],
+   "code": "extends RefCounted\n\nstatic func rotate_list(nums: Array, k: int) -> Array:\n    if nums.is_empty():\n        return nums\n    \n    var n = nums.size()\n    k = k % n  # Normalize k to be within the range of the array length\n    \n    if k == 0:\n        return nums\n    \n    var result = nums.slice(n - k, n)\n    for i in range(n - k):\n        result.append(nums[i])\n    return result\n",
+   "steps": 5,
+   "searches": 0,
+   "trace": [
+    "compile_error",
+    "compile_error",
+    "compile_error",
+    "compile_error",
+    "ok"
+   ],
+   "last_feedback": "It does not pass (compile_error):\nSCRIPT ERROR: Parse Error: Cannot find member \"concat\" in base \"Array\".\n   at: GDScript::reload (res://sol.gd:13)\nSCRIPT ERROR: Parse Error: Function \"concat()\" not found in base Array.\n   at: GDScript::reload (res://sol.gd:13)\nERROR: Failed to load script \"res://sol.gd\" with error \"Parse error\".\n   at: load (modules/gdscript/gdscript_resource_format.cpp:46)\nSCRIPT ERROR: Invalid call. Nonexistent function 'rotate_list' in base 'GDScript'.\n   at: _init (res://main.gd:5)\n\nHints from the official documentation:\n`Array` has no `concat`. Similar real members: count, front, pop_at, sort, remove_at, pop_front. Signatures: Array.count; Array.front; Array.pop_at\n\nYour code is identical to the previous attempt; change the approach.\n",
+   "tokens": 505,
+   "gen_s": 14.1
+  },
+  {
+   "lang": "gdscript",
+   "task": "scale_to_length",
+   "ok": true,
+   "state": "ok",
+   "fails": [],
+   "code": "extends RefCounted\n\nstatic func scale_to_length(v: Vector2, len: float) -> Vector2:\n    if v.length() == 0:\n        return Vector2(0, 0)\n    else:\n        return v.normalized() * len\n",
+   "steps": 1,
+   "searches": 0,
+   "trace": [
+    "ok"
+   ],
+   "last_feedback": "",
+   "tokens": 59,
+   "gen_s": 2.7
+  },
+  {
+   "lang": "gdscript",
+   "task": "second_largest",
+   "ok": true,
+   "state": "ok",
+   "fails": [],
+   "code": "extends RefCounted\n\nstatic func second_largest(nums: Array) -> int:\n    if nums.size() < 2:\n        return -1\n    \n    var unique_nums = nums.duplicate()\n    unique_nums.sort()\n    unique_nums.reverse()\n    \n    var largest = unique_nums[0]\n    for num in unique_nums:\n        if num != largest:\n            return num\n    \n    return -1\n",
+   "steps": 1,
+   "searches": 0,
+   "trace": [
+    "ok"
+   ],
+   "last_feedback": "",
+   "tokens": 88,
+   "gen_s": 3.5
+  },
+  {
+   "lang": "gdscript",
+   "task": "sign_vec",
+   "ok": true,
+   "state": "ok",
+   "fails": [],
+   "code": "extends RefCounted\n\nstatic func sign_vec(v: Vector2) -> Vector2:\n    return Vector2(sign(v.x), sign(v.y))\n\nstatic func sign(x: float) -> float:\n    if x > 0:\n        return 1.0\n    elif x < 0:\n        return -1.0\n    else:\n        return 0.0\n",
+   "steps": 1,
+   "searches": 0,
+   "trace": [
+    "ok"
+   ],
+   "last_feedback": "",
+   "tokens": 84,
+   "gen_s": 2.9
+  },
+  {
+   "lang": "gdscript",
+   "task": "snap_to_grid",
+   "ok": true,
+   "state": "ok",
+   "fails": [],
+   "code": "extends RefCounted\n\nstatic func snap_to_grid(v: Vector2, cell: float) -> Vector2:\n    var snapped_x = round(v.x / cell) * cell\n    var snapped_y = round(v.y / cell) * cell\n    return Vector2(snapped_x, snapped_y)\n",
+   "steps": 1,
+   "searches": 0,
+   "trace": [
+    "ok"
+   ],
+   "last_feedback": "",
+   "tokens": 68,
+   "gen_s": 2.7
+  },
+  {
+   "lang": "gdscript",
+   "task": "title_case",
+   "ok": false,
+   "state": "compile_error",
+   "fails": [
+    "title_case(\"hello world\") -> got (no output), expected \"Hello World\"",
+    "title_case(\"PYTHON\") -> got (no output), expected \"Python\"",
+    "title_case(\"\") -> got (no output), expected \"\""
+   ],
+   "code": "extends RefCounted\n\nstatic func title_case(s: String) -> String:\n    var words = s.split(\" \")\n    var result = \"\"\n    for word in words:\n        if word.length() > 0:\n            result += word[0].to_upper() + word.substr(1).to_lower() + \" \"\n        else:\n            result += \" \"\n    return result.trim()\n",
+   "steps": 5,
+   "searches": 0,
+   "trace": [
+    "compile_error",
+    "compile_error",
+    "compile_error",
+    "compile_error",
+    "compile_error"
+   ],
+   "last_feedback": "It does not pass (compile_error):\nSCRIPT ERROR: Invalid call. Nonexistent function 'trim' in base 'String'.\n   at: title_case (res://sol.gd:11)\nSCRIPT ERROR: Invalid call. Nonexistent function 'trim' in base 'String'.\n   at: title_case (res://sol.gd:11)\n",
+   "tokens": 439,
+   "gen_s": 14.2
+  },
+  {
+   "lang": "gdscript",
+   "task": "to_binary",
+   "ok": true,
+   "state": "ok",
+   "fails": [],
+   "code": "extends RefCounted\n\nstatic func to_binary(n: int) -> String:\n    if n == 0:\n        return \"0\"\n    \n    var binary = \"\"\n    while n > 0:\n        binary = str(n % 2) + binary\n        n = n / 2  # Use regular division for integer division in GDScript\n    \n    return binary\n",
+   "steps": 2,
+   "searches": 0,
+   "trace": [
+    "compile_error",
+    "ok"
+   ],
+   "last_feedback": "It does not pass (compile_error):\nSCRIPT ERROR: Parse Error: Expected expression after \"/\" operator.\n   at: GDScript::reload (res://sol.gd:10)\nERROR: Failed to load script \"res://sol.gd\" with error \"Parse error\".\n   at: load (modules/gdscript/gdscript_resource_format.cpp:46)\nSCRIPT ERROR: Invalid call. Nonexistent function 'to_binary' in base 'GDScript'.\n   at: _init (res://main.gd:5)\n\nHints from the official documentation:\nGDScript has no `//`: with two integers `/` already does integer division.\n",
+   "tokens": 153,
+   "gen_s": 5.5
+  },
+  {
+   "lang": "gdscript",
+   "task": "top_words",
+   "ok": false,
+   "state": "compile_error",
+   "fails": [
+    "top_words(\"a b a c b a\", 2) -> got (no output), expected [\"a\",\"b\"]",
+    "top_words(\"Hello hello, world!\", 1) -> got (no output), expected [\"hello\"]",
+    "top_words(\"x y z\", 5) -> got (no output), expected [\"x\",\"y\",\"z\"]"
+   ],
+   "code": "extends RefCounted\n\nstatic func top_words(text: String, n: int) -> Array:\n    var word_count = {}\n    var words = text.to_lower().split(\" \")\n    \n    for word in words:\n        if not word.is_valid_int():\n            word_count[word] = word_count.get(word, 0) + 1\n    \n    var sorted_words = word_count.keys().sort_custom(func(a, b):\n        var count_a = word_count[a]\n        var count_b = word_count[b]\n        if count_a == count_b:\n            return a < b\n        return count_b - count_a\n    )\n    \n    return sorted_words.slice(0, n)\n",
+   "steps": 5,
+   "searches": 0,
+   "trace": [
+    "compile_error",
+    "compile_error",
+    "compile_error",
+    "compile_error",
+    "compile_error"
+   ],
+   "last_feedback": "It does not pass (compile_error):\nSCRIPT ERROR: Parse Error: Cannot get return value of call to \"sort_custom()\" because it returns \"void\".\n   at: GDScript::reload (res://sol.gd:11)\nERROR: Failed to load script \"res://sol.gd\" with error \"Parse error\".\n   at: load (modules/gdscript/gdscript_resource_format.cpp:46)\nSCRIPT ERROR: Invalid call. Nonexistent function 'top_words' in base 'GDScript'.\n   at: _init (res://main.gd:5)\n",
+   "tokens": 732,
+   "gen_s": 16.4
+  },
+  {
+   "lang": "gdscript",
+   "task": "two_sum",
+   "ok": true,
+   "state": "ok",
+   "fails": [],
+   "code": "extends RefCounted\n\nstatic func two_sum(nums: Array, target: int) -> Array:\n    var num_to_index = {}\n    \n    for i in range(nums.size()):\n        var complement = target - nums[i]\n        if num_to_index.has(complement):\n            return [num_to_index[complement], i]\n        num_to_index[nums[i]] = i\n    \n    return []\n",
+   "steps": 1,
+   "searches": 0,
+   "trace": [
+    "ok"
+   ],
+   "last_feedback": "",
+   "tokens": 86,
+   "gen_s": 2.9
+  },
+  {
+   "lang": "gdscript",
+   "task": "wrap_index",
+   "ok": true,
+   "state": "ok",
+   "fails": [],
+   "code": "extends RefCounted\n\nstatic func wrap_index(i: int, n: int) -> int:\n    return posmod(i, n)\n",
+   "steps": 1,
+   "searches": 0,
+   "trace": [
+    "ok"
+   ],
+   "last_feedback": "",
+   "tokens": 34,
+   "gen_s": 2.4
+  }
+ ]
+}

@@ -1,0 +1,1662 @@
+diff --git a/ggml/include/ggml-cuda.h b/ggml/include/ggml-cuda.h
+index 1cd81ee..1fcc8ae 100644
+--- a/ggml/include/ggml-cuda.h
++++ b/ggml/include/ggml-cuda.h
+@@ -42,6 +42,43 @@ GGML_BACKEND_API void ggml_backend_cuda_unregister_host_buffer(void * buffer);
+ 
+ GGML_BACKEND_API ggml_backend_reg_t ggml_backend_cuda_reg(void);
+ 
++// MoE expert cache planned on the GPU (see src/llama-moe-cache.cpp)
++// the get_rows whose src0 is the registered slot map of a layer copies no rows: a kernel picks on the GPU itself
++// the slots of the selected experts, evicts the least useful ones and fetches the misses from pinned host memory
++// all the state lives in VRAM, so the layer does not need the CPU and the graph can be captured whole
++#define GGML_CUDA_MOE_CACHE_MAX_TENSORS 4
++
++struct ggml_cuda_moe_cache_desc {
++    int32_t il;          // layer
++    int32_t n_layer;     // layers of the model: clock index
++    int32_t n_expert;
++    int32_t n_slots;     // a slot >= n_slots in the map is an expert that is not in the cache
++    int32_t n_tensors;   // expert tensors of the layer (gate, up, down or gate_up, down)
++    int32_t n_used;      // experts per token: the clock advances n_ids/n_used tokens
++    int32_t check;       // 0: no check, 1: keys and data samples, 2: every byte of the experts used
++    int32_t copy_blocks; // blocks of the copy kernel
++
++    int32_t * slot_maps;  // [n_layer*n_expert] slot of each expert of each layer of the group, index = key
++    int32_t * key_of;     // [n_slots] key (layer*n_expert + expert) of the expert in the slot, -1 if empty
++    int32_t * slot_class; // [n_slots] frequency class of the slot at its last use
++    float   * crf;        // [n_layer*n_expert] uses with decay (half-life of 128 tokens)
++    int32_t * last_use;   // [n_layer*n_expert] layer clock at the last use, -1 if never used
++    int32_t * clock;      // [n_layer] tokens seen by each layer
++    int32_t * fills;      // [1 + 2*n_expert] number of misses and (expert, slot) pairs for the copy kernel
++    unsigned long long * stats; // [4] hits, misses, errors detected
++
++    const void * src[GGML_CUDA_MOE_CACHE_MAX_TENSORS]; // experts in pinned host memory (expert 0)
++    void       * dst[GGML_CUDA_MOE_CACHE_MAX_TENSORS]; // banks in VRAM (slot 0)
++    size_t       nb2[GGML_CUDA_MOE_CACHE_MAX_TENSORS]; // bytes of one expert, multiple of 16
++
++    int32_t * report; // pinned host memory: [0] errors, [1] layer, [2] expert, [3] slot, [4] kind, [5] expected key, [6] key found
++};
++
++// registers the layer whose slot map is at key (tensor data in VRAM); returns false if the GPU cannot read the host experts
++GGML_BACKEND_API bool ggml_backend_cuda_moe_cache_register(ggml_backend_t backend, const void * key, const struct ggml_cuda_moe_cache_desc * desc);
++// does not need the backend: called when the cache is freed, when the backends may no longer exist
++GGML_BACKEND_API void ggml_backend_cuda_moe_cache_unregister(const void * key);
++
+ #ifdef  __cplusplus
+ }
+ #endif
+diff --git a/ggml/src/ggml-cuda/common.cuh b/ggml/src/ggml-cuda/common.cuh
+index 811a8b4..38a3d44 100644
+--- a/ggml/src/ggml-cuda/common.cuh
++++ b/ggml/src/ggml-cuda/common.cuh
+@@ -1481,6 +1481,33 @@ struct ggml_backend_cuda_context {
+ 
+     int curr_stream_no = 0;
+ 
++    // q8_1 of the last src1 quantized by mmvq with a single column. Q, K and V (and gate and up of the unfused experts)
++    // read the same input; with this it is quantized once. The graph loop invalidates it as soon as a node writes
++    // over that src1 and at the start of each graph.
++    // The key is the contiguous content: pointer, type and number of elements. Some kernels (rms_norm with mul, fwht)
++    // already write the q8_1 of their output when a nearby mmvq reads it (hint_data); producer is that node.
++    struct {
++        const void * src    = nullptr;
++        size_t       nbytes = 0;
++        ggml_type    type   = GGML_TYPE_COUNT;
++        int64_t      nelem  = 0;
++        void       * buf    = nullptr;
++        size_t       size   = 0;
++        const ggml_tensor * producer  = nullptr;
++        const void        * hint_data  = nullptr; // src1 of the next single-column mmvq
++        int64_t             hint_nelem = 0;
++    } q8_cache;
++
++    void q8_cache_invalidate() {
++        q8_cache.src = nullptr;
++    }
++
++    // set_rows to q8_0 of the output of the fwht running now: the fwht can write the KV cache row
++    // directly (fwht_set_rows_done) and then that set_rows is not launched (fwht_set_rows_skip)
++    const ggml_tensor * fwht_set_rows      = nullptr;
++    bool                fwht_set_rows_done = false;
++    const ggml_tensor * fwht_set_rows_skip = nullptr;
++
+ #ifdef USE_CUDA_GRAPH
+     // Map from first_node_ptr to cuda_graph - allows multiple graphs per context
+     // when the computation is split across CPU/GPU (e.g., with --n-cpu-moe)
+diff --git a/ggml/src/ggml-cuda/fwht.cu b/ggml/src/ggml-cuda/fwht.cu
+index 0ee3da6..3ff5ffd 100644
+--- a/ggml/src/ggml-cuda/fwht.cu
++++ b/ggml/src/ggml-cuda/fwht.cu
+@@ -1,13 +1,15 @@
+ #include "common.cuh"
+ #include "convert.cuh"
+ #include "fwht.cuh"
++#include "mmvq.cuh"
+ 
+ // wide FWHT blocks use one row per thread block with this many threads
+ #define GGML_CUDA_FWHT_BLOCK_NT 256
+ 
+ template <int N, typename T>
+ __launch_bounds__(4*ggml_cuda_get_physical_warp_size(), 1)
+-__global__ void fwht_cuda(const T * src, float * dst, const int64_t n_rows, const float scale) {
++__global__ void fwht_cuda(const T * src, float * dst, const int64_t n_rows, const float scale, block_q8_1 * q8 = nullptr,
++                          block_q8_0 * kv = nullptr, const void * kv_idx = nullptr, const bool kv_idx_i64 = true, const int64_t kv_nb1 = 0) {
+     constexpr int warp_size = ggml_cuda_get_physical_warp_size();
+ 
+     const int64_t r = (int64_t) blockIdx.x * blockDim.y + threadIdx.y;
+@@ -60,6 +62,41 @@ __global__ void fwht_cuda(const T * src, float * dst, const int64_t n_rows, cons
+     for (int i = 0; i < el_w; ++i) {
+         dst[i * warp_size + lane] = reg[i];
+     }
++
++    if (q8 != nullptr) {
++        // q8_1 of the output, same as quantize_q8_1: warp register i is a block of 32 consecutive values
++        static_assert(warp_size == QK8_1, "one q8_1 block per warp register");
++        block_q8_1 * y = q8 + r * (N / QK8_1);
++#pragma unroll
++        for (int i = 0; i < el_w; ++i) {
++            const float xi   = reg[i];
++            const float amax = warp_reduce_max<QK8_1>(fabsf(xi));
++            const float  d   = amax / 127.0f;
++            const int8_t q   = amax == 0.0f ? 0 : roundf(xi / d);
++            const int    sum = warp_reduce_sum<QK8_1, true>((int) q);
++            y[i].qs[lane] = q;
++            if (lane == 0) {
++                y[i].ds = make_half2(d, d * sum);
++            }
++        }
++    }
++
++    if (kv != nullptr) {
++        // KV cache row in q8_0, same as set_rows with quantize_f32_q8_0_block
++        const int64_t kv_row = kv_idx_i64 ? *(const int64_t *) kv_idx : (int64_t) *(const int32_t *) kv_idx;
++        block_q8_0 * y = (block_q8_0 *) ((char *) kv + kv_row*kv_nb1) + r * (N / QK8_0);
++#pragma unroll
++        for (int i = 0; i < el_w; ++i) {
++            const float xi   = reg[i];
++            const float amax = warp_reduce_max<QK8_0>(fabsf(xi));
++            const float d    = amax / ((1 << 7) - 1);
++            const float id   = d ? 1.0f/d : 0.0f;
++            y[i].qs[lane] = roundf(xi*id);
++            if (lane == 0) {
++                y[i].d = d;
++            }
++        }
++    }
+ }
+ 
+ // Wide blocks: one row per thread block instead of per warp, so each thread keeps N/NT
+@@ -145,6 +182,17 @@ __global__ void fwht_cuda_block(const T * src, float * dst, const int64_t n_rows
+ 
+ template <typename T>
+ static bool ggml_cuda_op_fwht_impl(ggml_backend_cuda_context & ctx, const ggml_tensor * src, ggml_tensor * dst) {
++    // a nearby mmvq reads the output: the kernel also leaves its q8_1 (see q8_cache), only with one warp per row
++    const int64_t n0 = src->ne[0];
++    block_q8_1 * q8 = n0 == 64 || n0 == 128 || n0 == 256 || n0 == 512 ? ggml_cuda_q8_cache_produce(ctx, dst) : nullptr;
++
++    // set_rows to q8_0 that can be written from here (see ggml_cuda_find_fwht_set_rows)
++    const ggml_tensor * sr = std::is_same_v<T, float> ? ctx.fwht_set_rows : nullptr;
++    block_q8_0 *  kv     = sr ? (block_q8_0 *) sr->data : nullptr;
++    const void *  kv_idx = sr ? sr->src[1]->data : nullptr;
++    const bool    kv_i64 = sr ? sr->src[1]->type == GGML_TYPE_I64 : true;
++    const int64_t kv_nb1 = sr ? (int64_t) sr->nb[1] : 0;
++    ctx.fwht_set_rows_done = sr != nullptr && (n0 == 64 || n0 == 128 || n0 == 256 || n0 == 512);
+     const int     n    = src->ne[0];
+     const int64_t rows = ggml_nrows(src);
+ 
+@@ -166,16 +214,16 @@ static bool ggml_cuda_op_fwht_impl(ggml_backend_cuda_context & ctx, const ggml_t
+ 
+     switch (n) {
+         case 64:
+-            ggml_cuda_kernel_launch(fwht_cuda<64, T>, launch_params, src_d, dst_d, rows, scale);
++            ggml_cuda_kernel_launch(fwht_cuda<64, T>, launch_params, src_d, dst_d, rows, scale, q8, kv, kv_idx, kv_i64, kv_nb1);
+             return true;
+         case 128:
+-            ggml_cuda_kernel_launch(fwht_cuda<128, T>, launch_params, src_d, dst_d, rows, scale);
++            ggml_cuda_kernel_launch(fwht_cuda<128, T>, launch_params, src_d, dst_d, rows, scale, q8, kv, kv_idx, kv_i64, kv_nb1);
+             return true;
+         case 256:
+-            ggml_cuda_kernel_launch(fwht_cuda<256, T>, launch_params, src_d, dst_d, rows, scale);
++            ggml_cuda_kernel_launch(fwht_cuda<256, T>, launch_params, src_d, dst_d, rows, scale, q8, kv, kv_idx, kv_i64, kv_nb1);
+             return true;
+         case 512:
+-            ggml_cuda_kernel_launch(fwht_cuda<512, T>, launch_params, src_d, dst_d, rows, scale);
++            ggml_cuda_kernel_launch(fwht_cuda<512, T>, launch_params, src_d, dst_d, rows, scale, q8, kv, kv_idx, kv_i64, kv_nb1);
+             return true;
+         default:
+             break;
+diff --git a/ggml/src/ggml-cuda/ggml-cuda.cu b/ggml/src/ggml-cuda/ggml-cuda.cu
+index 9d562ee..2c2975d 100644
+--- a/ggml/src/ggml-cuda/ggml-cuda.cu
++++ b/ggml/src/ggml-cuda/ggml-cuda.cu
+@@ -5,6 +5,7 @@
+ #include "ggml-cuda/allreduce.cuh"
+ #include "ggml-cuda/common.cuh"
+ #include "ggml-cuda/graph.cuh"
++#include "ggml-cuda/moe-cache.cuh"
+ #include "ggml-cuda/acc.cuh"
+ #include "ggml-cuda/add-id.cuh"
+ #include "ggml-cuda/arange.cuh"
+@@ -1005,6 +1006,10 @@ ggml_backend_cuda_context::~ggml_backend_cuda_context() {
+     if (copy_event != nullptr) {
+         CUDA_CHECK(cudaEventDestroy(copy_event));
+     }
++    if (q8_cache.buf != nullptr) {
++        ggml_cuda_set_device(device);
++        CUDA_CHECK(cudaFree(q8_cache.buf));
++    }
+     for (int i = 0; i < GGML_CUDA_MAX_DEVICES; ++i) {
+         for (int j = 0; j < GGML_CUDA_MAX_STREAMS; ++j) {
+             if (streams[i][j] != nullptr) {
+@@ -2219,6 +2224,51 @@ static void ggml_cuda_mul_mat_cublas(ggml_backend_cuda_context & ctx, const ggml
+ 
+ // returns true if a scaled matmul applied its weight scale in-kernel (mmvq/mmq epilogue or cuBLASLt fp8 fold),
+ // so the caller can skip the separate ggml_cuda_op_mul_mat_scale pass
++// one-token set_rows into a q8_0 cache whose only source is the output of the fwht of node i (through views),
++// with nothing in between reading or writing that cache
++static const ggml_tensor * ggml_cuda_find_fwht_set_rows(const ggml_cgraph * cgraph, int i) {
++    const ggml_tensor * fw = cgraph->nodes[i];
++    const int n = fw->ne[0];
++    if (fw->type != GGML_TYPE_F32 || fw->src[1]->type != GGML_TYPE_F32 || (n != 64 && n != 128 && n != 256 && n != 512)) {
++        return nullptr;
++    }
++    for (int j = i + 1; j < cgraph->n_nodes && j <= i + 16; ++j) {
++        const ggml_tensor * sr = cgraph->nodes[j];
++        if (sr->op != GGML_OP_SET_ROWS) {
++            continue;
++        }
++        const ggml_tensor * src = sr->src[0];
++        const ggml_tensor * idx = sr->src[1];
++        if (src->view_src != fw && src != fw) {
++            continue;
++        }
++        if (sr->type != GGML_TYPE_Q8_0 || src->type != GGML_TYPE_F32 || src->view_offs != 0 || !ggml_is_contiguous(src) ||
++                ggml_nelements(src) != ggml_nelements(fw) || src->ne[0] != ggml_nelements(fw) || ggml_nelements(idx) != 1 ||
++                (idx->type != GGML_TYPE_I64 && idx->type != GGML_TYPE_I32) || sr->ne[0] != src->ne[0] ||
++                (sr->flags & GGML_TENSOR_FLAG_COMPUTE) == 0) {
++            return nullptr;
++        }
++        const ggml_tensor * cache = sr->view_src ? sr->view_src : sr;
++        const char * c0 = (const char *) cache->data;
++        const char * c1 = c0 + ggml_nbytes(cache);
++        for (int k = i + 1; k < j; ++k) {
++            const ggml_tensor * t = cgraph->nodes[k];
++            for (int s = -1; s < GGML_MAX_SRC; ++s) {
++                const ggml_tensor * u = s < 0 ? t : t->src[s];
++                if (u == nullptr || u->data == nullptr) {
++                    continue;
++                }
++                const char * d0 = (const char *) u->data;
++                if (d0 < c1 && c0 < d0 + ggml_nbytes(u)) {
++                    return nullptr;
++                }
++            }
++        }
++        return sr;
++    }
++    return nullptr;
++}
++
+ static bool ggml_cuda_mul_mat(ggml_backend_cuda_context & ctx, const ggml_tensor * src0, const ggml_tensor * src1, ggml_tensor * dst) {
+     GGML_TENSOR_BINARY_OP_LOCALS
+ 
+@@ -2618,7 +2668,9 @@ static bool ggml_cuda_compute_forward(ggml_backend_cuda_context & ctx, struct gg
+             ggml_cuda_op_repeat_back(ctx, dst);
+             break;
+         case GGML_OP_GET_ROWS:
+-            ggml_cuda_op_get_rows(ctx, dst);
++            if (!ggml_cuda_moe_cache_lookup(ctx, dst)) {
++                ggml_cuda_op_get_rows(ctx, dst);
++            }
+             break;
+         case GGML_OP_GET_ROWS_BACK:
+             ggml_cuda_op_get_rows_back(ctx, dst);
+@@ -3339,6 +3391,8 @@ static void ggml_cuda_graph_evaluate_and_capture(ggml_backend_cuda_context * cud
+         }
+     };
+ 
++    cuda_ctx->q8_cache_invalidate();
++
+     while (!graph_evaluated_or_captured) {
+         // Only perform the graph execution if CUDA graphs are not enabled, or we are capturing the graph.
+         // With the use of CUDA graphs, the execution will be performed by the graph launch.
+@@ -3458,8 +3512,62 @@ static void ggml_cuda_graph_evaluate_and_capture(ggml_backend_cuda_context * cud
+                     continue;
+                 }
+ 
++                if (node == cuda_ctx->fwht_set_rows_skip) {
++                    // the previous fwht already wrote this KV cache row
++                    cuda_ctx->fwht_set_rows_skip = nullptr;
++                    continue;
++                }
++
++                {
++                    // src1 of the first single-column mmvq in the next nodes: the kernel that writes it can already leave its q8_1
++                    auto & qc = cuda_ctx->q8_cache;
++                    qc.hint_data  = nullptr;
++                    qc.hint_nelem = 0;
++                    for (int j = i + 1; j < cgraph->n_nodes && j <= i + 24 && !is_concurrent_event_active; ++j) {
++                        const ggml_tensor * n = cgraph->nodes[j];
++                        if ((n->op == GGML_OP_MUL_MAT || n->op == GGML_OP_MUL_MAT_ID) && ggml_is_quantized(n->src[0]->type) &&
++                                n->src[1]->type == GGML_TYPE_F32 && ggml_is_contiguous(n->src[1]) &&
++                                n->src[1]->ne[1]*n->src[1]->ne[2]*n->src[1]->ne[3] == 1) {
++                            qc.hint_data  = n->src[1]->data;
++                            qc.hint_nelem = n->src[1]->ne[0];
++                            break;
++                        }
++                    }
++                }
++
++                cuda_ctx->fwht_set_rows      = nullptr;
++                cuda_ctx->fwht_set_rows_done = false;
++                if (!is_concurrent_event_active && !ggml_cuda_fusion_disabled() && ggml_cuda_op_mul_mat_use_fwht(node)) {
++                    cuda_ctx->fwht_set_rows = ggml_cuda_find_fwht_set_rows(cgraph, i);
++                }
++
+                 int nodes_to_skip = ggml_cuda_fusion_disabled() ? 0 : ggml_cuda_try_fuse(cuda_ctx, cgraph, i);
+ 
++                // if the group that just ran produced the q8_1, what it wrote is exactly what gets quantized
++                bool q8_produced_here = false;
++                for (int j = i; j <= i + nodes_to_skip && cuda_ctx->q8_cache.producer != nullptr; ++j) {
++                    q8_produced_here = q8_produced_here || cgraph->nodes[j] == cuda_ctx->q8_cache.producer;
++                }
++                cuda_ctx->q8_cache.producer = nullptr;
++
++                if (cuda_ctx->q8_cache.src != nullptr && !q8_produced_here) {
++                    // the nodes running now (the fused one or the one computed below) must not write over the quantized src1
++                    // with several streams nothing is reused
++                    const char * c0 = (const char *) cuda_ctx->q8_cache.src;
++                    const char * c1 = c0 + cuda_ctx->q8_cache.nbytes;
++                    bool clobber = is_concurrent_event_active;
++                    for (int j = i; j <= i + nodes_to_skip && !clobber; ++j) {
++                        const ggml_tensor * n = cgraph->nodes[j];
++                        const char * d0 = (const char *) n->data;
++                        const char * d1 = d0 + ggml_nbytes(n);
++                        // mmvq checks the src1 of its own node before quantizing; here only what gets written counts
++                        clobber = d0 < c1 && c0 < d1;
++                    }
++                    if (clobber) {
++                        cuda_ctx->q8_cache_invalidate();
++                    }
++                }
++
+                 if (nodes_to_skip != 0) {
+ #ifdef GGML_CUDA_DEBUG
+                     const int last_fused = i + nodes_to_skip;
+@@ -3493,6 +3601,12 @@ static void ggml_cuda_graph_evaluate_and_capture(ggml_backend_cuda_context * cud
+                 }
+                 GGML_ASSERT(ok);
+ 
++                if (cuda_ctx->fwht_set_rows_done) {
++                    cuda_ctx->fwht_set_rows_skip = cuda_ctx->fwht_set_rows;
++                }
++                cuda_ctx->fwht_set_rows      = nullptr;
++                cuda_ctx->fwht_set_rows_done = false;
++
+                 if (!is_concurrent_event_active) {
+                     try_launch_concurrent_event(node);
+                }
+@@ -4901,6 +5015,12 @@ static void * ggml_backend_cuda_reg_get_proc_address(ggml_backend_reg_t reg, con
+     if (strcmp(name, "ggml_backend_unregister_host_buffer") == 0) {
+         return (void *)ggml_backend_cuda_unregister_host_buffer;
+     }
++    if (strcmp(name, "ggml_backend_cuda_moe_cache_register") == 0) {
++        return (void *)ggml_backend_cuda_moe_cache_register;
++    }
++    if (strcmp(name, "ggml_backend_cuda_moe_cache_unregister") == 0) {
++        return (void *)ggml_backend_cuda_moe_cache_unregister;
++    }
+     if (strcmp(name, "ggml_backend_get_features") == 0) {
+         return (void *)ggml_backend_cuda_get_features;
+     }
+diff --git a/ggml/src/ggml-cuda/mmvq.cu b/ggml/src/ggml-cuda/mmvq.cu
+index b1d560c..5089b20 100644
+--- a/ggml/src/ggml-cuda/mmvq.cu
++++ b/ggml/src/ggml-cuda/mmvq.cu
+@@ -99,9 +99,26 @@ enum mmvq_parameter_table_id {
+     MMVQ_PARAMETERS_RDNA3_0,
+     MMVQ_PARAMETERS_RDNA4,
+     MMVQ_PARAMETERS_GB10,
+-    MMVQ_PARAMETERS_ORIN
++    MMVQ_PARAMETERS_ORIN,
++    MMVQ_PARAMETERS_BLACKWELL
+ };
+ 
++// Consumer Blackwell (cc 12.0): rows per block with a single column and large K.
++// More rows per block spread the reduction over more rows and put more loads in flight per thread;
++// the summation order of each row does not change.
++// capacity of the q8_cache buffer: one row of up to ~58000 values
++#define GGML_CUDA_Q8_CACHE_SIZE (64*1024)
++
++#ifndef GGML_CUDA_MMVQ_BW_RPB
++#define GGML_CUDA_MMVQ_BW_RPB 4
++#endif
++#ifndef GGML_CUDA_MMVQ_BW_SMALLK_RPW
++#define GGML_CUDA_MMVQ_BW_SMALLK_RPW 1
++#endif
++#ifndef GGML_CUDA_MMVQ_BW_RPB_FUSED
++#define GGML_CUDA_MMVQ_BW_RPB_FUSED 1
++#endif
++
+ static constexpr __device__ mmvq_parameter_table_id get_device_table_id() {
+ #if defined(RDNA4)
+     return MMVQ_PARAMETERS_RDNA4;
+@@ -119,6 +136,8 @@ static constexpr __device__ mmvq_parameter_table_id get_device_table_id() {
+     return MMVQ_PARAMETERS_GB10;
+ #elif __CUDA_ARCH__ == GGML_CUDA_CC_ORIN
+     return MMVQ_PARAMETERS_ORIN;
++#elif __CUDA_ARCH__ == GGML_CUDA_CC_BLACKWELL
++    return MMVQ_PARAMETERS_BLACKWELL;
+ #elif defined(__CUDA_ARCH__) && __CUDA_ARCH__ >= GGML_CUDA_CC_DP4A && __CUDA_ARCH__ < GGML_CUDA_CC_VOLTA
+     return MMVQ_PARAMETERS_PASCAL_DP4A;
+ #else
+@@ -151,6 +170,9 @@ static __host__ mmvq_parameter_table_id get_device_table_id(int cc) {
+     if (GGML_CUDA_CC_IS_NVIDIA(cc) && ggml_cuda_highest_compiled_arch(cc) == GGML_CUDA_CC_ORIN) {
+         return MMVQ_PARAMETERS_ORIN;
+     }
++    if (GGML_CUDA_CC_IS_NVIDIA(cc) && ggml_cuda_highest_compiled_arch(cc) == GGML_CUDA_CC_BLACKWELL) {
++        return MMVQ_PARAMETERS_BLACKWELL;
++    }
+     if (GGML_CUDA_CC_IS_NVIDIA(cc) && ggml_cuda_highest_compiled_arch(cc) >= GGML_CUDA_CC_DP4A && ggml_cuda_highest_compiled_arch(cc) < GGML_CUDA_CC_VOLTA) {
+         return MMVQ_PARAMETERS_PASCAL_DP4A;
+     }
+@@ -638,7 +660,7 @@ static constexpr __host__ __device__ int calc_nwarps(ggml_type type, int ncols_d
+         }
+         return generic;
+     }
+-    if (table_id == MMVQ_PARAMETERS_ORIN) {
++    if (table_id == MMVQ_PARAMETERS_ORIN || table_id == MMVQ_PARAMETERS_BLACKWELL) {
+         return calc_nwarps(type, ncols_dst, MMVQ_PARAMETERS_GENERIC);
+     }
+     return 1;
+@@ -658,7 +680,7 @@ static constexpr __host__ __device__ bool mmvq_two_rows_ncols1(ggml_type type) {
+     }
+ }
+ 
+-static constexpr __host__ __device__ int calc_rows_per_block(ggml_type type, int ncols_dst, int table_id, bool small_k = false, int nwarps = 1) {
++static constexpr __host__ __device__ int calc_rows_per_block(ggml_type type, int ncols_dst, int table_id, bool small_k = false, int nwarps = 1, bool fused = false) {
+     if (table_id == MMVQ_PARAMETERS_GENERIC || table_id == MMVQ_PARAMETERS_PASCAL_DP4A || table_id == MMVQ_PARAMETERS_GCN || table_id == MMVQ_PARAMETERS_TURING || table_id == MMVQ_PARAMETERS_GB10 || table_id == MMVQ_PARAMETERS_RDNA1) {
+         switch (ncols_dst) {
+             case 1:
+@@ -681,6 +703,12 @@ static constexpr __host__ __device__ int calc_rows_per_block(ggml_type type, int
+                 return 1;
+         }
+     }
++    if (table_id == MMVQ_PARAMETERS_BLACKWELL) {
++        if (ncols_dst == 1 && !small_k) {
++            return mmvq_two_rows_ncols1(type) ? 2 : (fused ? GGML_CUDA_MMVQ_BW_RPB_FUSED : GGML_CUDA_MMVQ_BW_RPB);
++        }
++        return calc_rows_per_block(type, ncols_dst, MMVQ_PARAMETERS_GENERIC, small_k, nwarps);
++    }
+     if (table_id == MMVQ_PARAMETERS_ORIN) {
+         switch (ncols_dst) {
+             case 1:
+@@ -738,7 +766,7 @@ static __global__ void mul_mat_vec_q(
+     constexpr int vdr = get_vdr_mmvq(type);
+     constexpr mmvq_parameter_table_id table_id = get_device_table_id();
+     constexpr int nwarps = calc_nwarps(type, ncols_dst, table_id, small_k, halve_iters);
+-    constexpr int rows_per_cuda_block = calc_rows_per_block(type, ncols_dst, table_id, small_k, nwarps);
++    constexpr int rows_per_cuda_block = calc_rows_per_block(type, ncols_dst, table_id, small_k, nwarps, has_fusion);
+     constexpr int warp_size = ggml_cuda_get_physical_warp_size();
+ 
+     constexpr vec_dot_q_cuda_t vec_dot_q_cuda = get_vec_dot_q_cuda(type);
+@@ -1154,12 +1182,104 @@ static __global__ void mul_mat_vec_q_moe(
+     }
+ }
+ 
++// Small K (small_k) on Blackwell, one column and no fusion: each warp does rows_per_warp whole rows.
++// The generic kernel with small_k leaves idle the threads that do not fall in a K block (80 of 128 with K = 768)
++// and adds across warps through shared memory. Here element j of the row is computed by lane j % 32 in
++// iteration j / 32, in the same order in which the generic one adds the warps, so the result is identical.
++template <ggml_type type, int rows_per_warp, int nwarps>
++__launch_bounds__(nwarps*ggml_cuda_get_physical_warp_size(), 1)
++static __global__ void mul_mat_vec_q_small_k_warp(
++        const void * vx_ptr, const void * vy_ptr, const int32_t * ids_ptr, float * dst_ptr,
++        const uint32_t ncols_x, const uint32_t nrows_x, const uint3 nchannels_y, const uint32_t stride_row_x,
++        const uint3 channel_ratio, const uint32_t stride_channel_x, const uint32_t stride_channel_y, const uint32_t stride_channel_dst,
++        const uint3 sample_ratio, const uint32_t stride_sample_x, const uint32_t stride_sample_y, const uint32_t stride_sample_dst) {
++    const void    * GGML_CUDA_RESTRICT vx  = vx_ptr;
++    const void    * GGML_CUDA_RESTRICT vy  = vy_ptr;
++    const int32_t * GGML_CUDA_RESTRICT ids = ids_ptr;
++    float         * GGML_CUDA_RESTRICT dst = dst_ptr;
++
++    constexpr int qk        = ggml_cuda_type_traits<type>::qk;
++    constexpr int qi        = ggml_cuda_type_traits<type>::qi;
++    constexpr int vdr       = get_vdr_mmvq(type);
++    constexpr int warp_size = ggml_cuda_get_physical_warp_size();
++    // the warps of the generic kernel with small_k, which fix the summation order
++    constexpr int nwarps_ref = calc_nwarps(type, 1, MMVQ_PARAMETERS_GENERIC);
++    constexpr int items_per_block = qi/vdr;
++
++    constexpr vec_dot_q_cuda_t vec_dot_q_cuda = get_vec_dot_q_cuda(type);
++
++    const int      lane        = threadIdx.x;
++    const uint32_t row0        = (blockIdx.x*nwarps + threadIdx.y)*rows_per_warp;
++    const uint32_t channel_dst = blockIdx.y;
++    const uint32_t sample_dst  = blockIdx.z;
++
++    uint32_t channel_x;
++    uint32_t channel_y;
++
++    ggml_cuda_pdl_sync();
++    if (row0 >= nrows_x) {
++        return;
++    }
++    if (ids) {
++        const int32_t id = ids[channel_dst];
++        if (id < 0) {
++            // a negative id skips the expert, its result rows are zero
++            if (lane < rows_per_warp && row0 + lane < nrows_x) {
++                dst[sample_dst*stride_sample_dst + channel_dst*stride_channel_dst + row0 + lane] = 0.0f;
++            }
++            return;
++        }
++        channel_x = id;
++        channel_y = fastmodulo(channel_dst, nchannels_y);
++    } else {
++        channel_x = fastdiv(channel_dst, channel_ratio);
++        channel_y = channel_dst;
++    }
++
++    const uint32_t sample_x = fastdiv(sample_dst, sample_ratio);
++    const uint32_t sample_y = sample_dst;
++
++    const block_q8_1 * y = ((const block_q8_1 *) vy) + sample_y*stride_sample_y + channel_y*stride_channel_y;
++    const int kbx_offset = sample_x*stride_sample_x + channel_x*stride_channel_x + row0*stride_row_x;
++    const int items      = (ncols_x/qk) * items_per_block;
++
++    float tmp[rows_per_warp] = {0.0f};
++
++#pragma unroll
++    for (int w = 0; w < nwarps_ref; ++w) {
++        const int item = w*warp_size + lane;
++        if (item < items) {
++            const int kbx = item / items_per_block;
++            const int kby = kbx * (qk/QK8_1);
++            const int kqs = vdr * (item % items_per_block);
++#pragma unroll
++            for (int i = 0; i < rows_per_warp; ++i) {
++                if (row0 + i < nrows_x) {
++                    // sum without FMA contraction, like the cross-warp sum of the generic kernel
++                    tmp[i] = __fadd_rn(tmp[i], vec_dot_q_cuda(vx, &y[kby], kbx_offset + i*stride_row_x + kbx, kqs));
++                }
++            }
++        }
++    }
++
++    dst += sample_dst*stride_sample_dst + channel_dst*stride_channel_dst + row0;
++
++#pragma unroll
++    for (int i = 0; i < rows_per_warp; ++i) {
++        tmp[i] = i == 0 ? warp_reduce_sum<warp_size, true>(tmp[i]) : warp_reduce_sum<warp_size>(tmp[i]);
++        if (lane == i && row0 + i < nrows_x) {
++            dst[i] = tmp[i];
++        }
++    }
++}
++
+ template<ggml_type type>
+ static std::pair<dim3, dim3> calc_launch_params(
+         const int ncols_dst, const int nrows_x, const int nchannels_dst, const int nsamples_or_ntokens,
+-        const int warp_size, const mmvq_parameter_table_id table_id, const bool small_k = false, const bool halve_iters = false) {
++        const int warp_size, const mmvq_parameter_table_id table_id, const bool small_k = false, const bool halve_iters = false,
++        const bool fused = false) {
+     const int nwarps = calc_nwarps(type, ncols_dst, table_id, small_k, halve_iters);
+-    const int rpb = calc_rows_per_block(type, ncols_dst, table_id, small_k, nwarps);
++    const int rpb = calc_rows_per_block(type, ncols_dst, table_id, small_k, nwarps, fused);
+     const int64_t nblocks = (nrows_x + rpb - 1) / rpb;
+     const dim3 block_nums(nblocks, nchannels_dst, nsamples_or_ntokens);
+     const dim3 block_dims(warp_size, nwarps, 1);
+@@ -1346,8 +1466,11 @@ static void mul_mat_vec_q_switch_ncols_dst(
+ 
+                 constexpr bool c_halve_iters = decltype(halve_iters_tag)::value && c_promoted;
+ 
++                // same as has_fusion in mul_mat_vec_q_switch_fusion
++                const bool fused = fusion.gate != nullptr || fusion.x_bias != nullptr || fusion.gate_bias != nullptr ||
++                                   fusion.x_scale != nullptr || fusion.gate_scale != nullptr;
+                 const std::pair<dim3, dim3> dims = calc_launch_params<type>(c_ncols_dst, nrows_x, nchannels_dst + (fusion.shared_up != nullptr),
+-                                                                              nsamples_dst, warp_size, table_id, c_small_k, c_halve_iters);
++                                                                              nsamples_dst, warp_size, table_id, c_small_k, c_halve_iters, fused);
+                 mul_mat_vec_q_switch_fusion<type, c_ncols_dst, c_small_k, c_halve_iters>(
+                     vx, vy, ids, fusion, dst, ncols_x, nchannels_y_fd, stride_row_x, stride_col_y, stride_col_dst,
+                     channel_ratio_fd, stride_channel_x, stride_channel_y, stride_channel_dst, sample_ratio_fd,
+@@ -1355,7 +1478,20 @@ static void mul_mat_vec_q_switch_ncols_dst(
+                     stream);
+             };
+ 
+-            if (should_use_small_k(c_ncols_dst)) {
++            const bool fused = fusion.gate != nullptr || fusion.x_bias != nullptr || fusion.gate_bias != nullptr ||
++                               fusion.x_scale != nullptr || fusion.gate_scale != nullptr || fusion.shared_up != nullptr;
++            if (GGML_CUDA_MMVQ_BW_SMALLK_RPW > 0 && table_id == MMVQ_PARAMETERS_BLACKWELL && !fused && should_use_small_k(c_ncols_dst) &&
++                    blocks_per_row_x * (qi/vdr) <= calc_nwarps(type, c_ncols_dst, MMVQ_PARAMETERS_GENERIC) * warp_size) {
++                constexpr int rows_per_warp = GGML_CUDA_MMVQ_BW_SMALLK_RPW > 0 ? GGML_CUDA_MMVQ_BW_SMALLK_RPW : 1;
++                constexpr int nwarps        = 4;
++                const dim3 block_nums((nrows_x + rows_per_warp*nwarps - 1) / (rows_per_warp*nwarps), nchannels_dst, nsamples_dst);
++                const dim3 block_dims(warp_size, nwarps, 1);
++                const ggml_cuda_kernel_launch_params launch_params = ggml_cuda_kernel_launch_params(block_nums, block_dims, 0, stream);
++                ggml_cuda_kernel_launch(mul_mat_vec_q_small_k_warp<type, rows_per_warp, nwarps>, launch_params,
++                    vx, vy, ids, dst, (uint32_t) ncols_x, (uint32_t) nrows_x, nchannels_y_fd, (uint32_t) stride_row_x,
++                    channel_ratio_fd, (uint32_t) stride_channel_x, (uint32_t) stride_channel_y, (uint32_t) stride_channel_dst,
++                    sample_ratio_fd, (uint32_t) stride_sample_x, (uint32_t) stride_sample_y, (uint32_t) stride_sample_dst);
++            } else if (should_use_small_k(c_ncols_dst)) {
+                 launch(std::true_type{},  std::false_type{});
+             } else if (should_halve_iters()) {
+                 launch(std::false_type{}, std::true_type{});
+@@ -1575,6 +1711,30 @@ static void mul_mat_vec_q_switch_type(
+     }
+ }
+ 
++void ggml_cuda_q8_cache_alloc(ggml_backend_cuda_context & ctx) {
++    if (ctx.q8_cache.buf == nullptr) {
++        CUDA_CHECK(cudaMalloc(&ctx.q8_cache.buf, GGML_CUDA_Q8_CACHE_SIZE));
++        ctx.q8_cache.size = GGML_CUDA_Q8_CACHE_SIZE;
++    }
++}
++
++block_q8_1 * ggml_cuda_q8_cache_produce(ggml_backend_cuda_context & ctx, const ggml_tensor * t) {
++    auto & qc = ctx.q8_cache;
++    const int64_t n = ggml_nelements(t);
++    // no padding: the mmvq q8_1 is padded with zeros up to MATRIX_ROW_PADDING
++    if (qc.hint_data != t->data || qc.hint_nelem != n || t->type != GGML_TYPE_F32 || !ggml_is_contiguous(t) || ctx.curr_stream_no != 0 ||
++            n % MATRIX_ROW_PADDING != 0 || n/QK8_1*sizeof(block_q8_1) > GGML_CUDA_Q8_CACHE_SIZE) {
++        return nullptr;
++    }
++    ggml_cuda_q8_cache_alloc(ctx);
++    qc.src      = t->data;
++    qc.type     = t->type;
++    qc.nbytes   = ggml_nbytes(t);
++    qc.nelem    = n;
++    qc.producer = t;
++    return (block_q8_1 *) qc.buf;
++}
++
+ void ggml_cuda_mul_mat_vec_q(
+         ggml_backend_cuda_context & ctx, const ggml_tensor * src0, const ggml_tensor * src1, const ggml_tensor * ids, ggml_tensor * dst,
+         const ggml_cuda_mm_fusion_args_host * fusion) {
+@@ -1671,12 +1831,30 @@ void ggml_cuda_mul_mat_vec_q(
+     }
+ 
+     const int64_t ne10_padded = GGML_PAD(ne10, MATRIX_ROW_PADDING);
+-    ggml_cuda_pool_alloc<char> src1_q8_1(ctx.pool(), ne13*ne12 * ne11*ne10_padded * sizeof(block_q8_1)/QK8_1);
+-    {
++    const size_t  q8_size     = ne13*ne12 * ne11*ne10_padded * sizeof(block_q8_1)/QK8_1;
++
++    // single column on the main stream: the quantization of the same src1 is reused (see q8_cache)
++    auto & qc = ctx.q8_cache;
++    const bool use_cache = ne11*ne12*ne13 == 1 && ctx.curr_stream_no == 0 && q8_size <= GGML_CUDA_Q8_CACHE_SIZE &&
++                           ggml_is_contiguous(src1);
++    bool cache_hit = false;
++    if (use_cache) {
++        cache_hit = qc.src == src1->data && qc.type == src1->type && qc.nelem == ne10;
++        ggml_cuda_q8_cache_alloc(ctx);
++    }
++    ggml_cuda_pool_alloc<char> src1_q8_1_pool(ctx.pool());
++    char * src1_q8_1 = use_cache ? (char *) qc.buf : src1_q8_1_pool.alloc(q8_size);
++    if (!cache_hit) {
+         const int64_t s11 = src1->nb[1] / ts_src1;
+         const int64_t s12 = src1->nb[2] / ts_src1;
+         const int64_t s13 = src1->nb[3] / ts_src1;
+-        quantize_row_q8_1_cuda(src1->data, src1->type, src1_q8_1.get(), ne10, s11, s12, s13, ne10_padded, ne11, ne12, ne13, stream);
++        quantize_row_q8_1_cuda(src1->data, src1->type, src1_q8_1, ne10, s11, s12, s13, ne10_padded, ne11, ne12, ne13, stream);
++        if (use_cache) {
++            qc.src    = src1->data;
++            qc.type   = src1->type;
++            qc.nbytes = ggml_nbytes(src1);
++            qc.nelem  = ne10;
++        }
+     }
+ 
+     const int64_t s01 = src0->nb[1] / ts_src0;
+@@ -1702,7 +1880,7 @@ void ggml_cuda_mul_mat_vec_q(
+     const int64_t ids_stride = ids ? ids->nb[1] / ggml_type_size(ids->type) : 0;
+ 
+     mul_mat_vec_q_switch_type(
+-        src0->data, src0->type, src1_q8_1.get(), ids_d, fusion_local, dst_d, ne00,
++        src0->data, src0->type, src1_q8_1, ids_d, fusion_local, dst_d, ne00,
+         ne01,              ncols_dst,     s01, stride_col_y,     stride_col_dst,
+         ne02, nchannels_y, nchannels_dst, s02, stride_channel_y, stride_channel_dst,
+         ne03,              ne3,           s03, s13,              s3,               ids_stride, stream);
+diff --git a/ggml/src/ggml-cuda/mmvq.cuh b/ggml/src/ggml-cuda/mmvq.cuh
+index 5605bf7..c0263cc 100644
+--- a/ggml/src/ggml-cuda/mmvq.cuh
++++ b/ggml/src/ggml-cuda/mmvq.cuh
+@@ -16,3 +16,8 @@ void ggml_cuda_op_mul_mat_vec_q(
+     const ggml_tensor * src0, const ggml_tensor * src1, ggml_tensor * dst, const char * src0_dd_i, const float * src1_ddf_i,
+     const char * src1_ddq_i, float * dst_dd_i, const int64_t row_low, const int64_t row_high, const int64_t src1_ncols,
+     const int64_t src1_padded_row_size, cudaStream_t stream);
++
++void ggml_cuda_q8_cache_alloc(ggml_backend_cuda_context & ctx);
++
++// buffer where to write the q8_1 of t if a nearby mmvq is going to read it (q8_cache.hint_data), otherwise nullptr
++block_q8_1 * ggml_cuda_q8_cache_produce(ggml_backend_cuda_context & ctx, const ggml_tensor * t);
+diff --git a/ggml/src/ggml-cuda/moe-cache.cu b/ggml/src/ggml-cuda/moe-cache.cu
+new file mode 100644
+index 0000000..d3297e2
+--- /dev/null
++++ b/ggml/src/ggml-cuda/moe-cache.cu
+@@ -0,0 +1,430 @@
++#include "moe-cache.cuh"
++
++#include "ggml-cuda.h"
++#include "ggml-backend-impl.h"
++
++#include <climits>
++#include <cstdlib>
++#include <mutex>
++#include <unordered_map>
++
++// GPU planning of the MoE expert cache, same policy as moe_cache_lru in src/llama-moe-cache.cpp:
++// one frequency class per slot, floor(log2(CRF)), and victim = empty slot or the one with the largest age/2^class not used by this layer
++// the state is read and written without __restrict__ or const: thread 0 modifies it between reads by the whole block, and the
++// read-only cache (ld.global.nc) would not see those writes
++
++#define MOE_CACHE_MAX_EXPERT 512
++#define MOE_CACHE_MAX_LAYER  256
++#define MOE_CACHE_N_CLASS    8
++#define MOE_CACHE_PLAN_THREADS 1024
++
++enum moe_cache_error {
++    MOE_CACHE_ERR_ID        = 1, // expert id out of range
++    MOE_CACHE_ERR_VICTIM    = 2, // no slot can be evicted
++    MOE_CACHE_ERR_SLOT      = 3, // output slot out of range
++    MOE_CACHE_ERR_KEY       = 4, // the slot says it holds another expert
++    MOE_CACHE_ERR_MAP       = 5, // the map does not point to the output slot
++    MOE_CACHE_ERR_LAYER_MAP = 6, // the layer map and the slot keys do not match
++    MOE_CACHE_ERR_DATA      = 7, // the slot bytes are not those of the expert on the host
++};
++
++static std::mutex g_moe_cache_mutex;
++static std::unordered_map<const void *, ggml_cuda_moe_cache_desc> g_moe_cache_layers;
++static bool g_moe_cache_any = false; // read without a lock on every get_rows
++
++static __device__ __forceinline__ int moe_cache_class(const float crf) {
++    // after one use the CRF is >= 1, so log2 is >= 0 and truncation is the floor
++    return min(MOE_CACHE_N_CLASS - 1, (int) log2f(crf));
++}
++
++// the first error is published in pinned host memory, which the host checks before each graph
++static __device__ void moe_cache_report(const ggml_cuda_moe_cache_desc & d, const int e, const int s, const int kind, const int expected, const int found) {
++    if (atomicAdd(d.stats + 2, 1ull) == 0ull && d.report != nullptr) {
++        volatile int32_t * r = d.report;
++        r[1] = d.il;
++        r[2] = e;
++        r[3] = s;
++        r[4] = kind;
++        r[5] = expected;
++        r[6] = found;
++        __threadfence_system();
++        r[0] = 1;
++        __threadfence_system();
++    }
++}
++
++static __global__ void __launch_bounds__(MOE_CACHE_PLAN_THREADS) k_moe_cache_plan(
++        const ggml_cuda_moe_cache_desc d, const int32_t * ids, const int n_ids, const int n_tokens, int32_t * out) {
++    __shared__ int s_sel[MOE_CACHE_MAX_EXPERT];
++    __shared__ int s_uniq[MOE_CACHE_MAX_EXPERT];
++    __shared__ int s_miss[MOE_CACHE_MAX_EXPERT];
++    __shared__ int s_clock[MOE_CACHE_MAX_LAYER];
++    __shared__ long long s_red_score[MOE_CACHE_PLAN_THREADS/WARP_SIZE];
++    __shared__ int       s_red_slot [MOE_CACHE_PLAN_THREADS/WARP_SIZE];
++    __shared__ int s_n_uniq;
++    __shared__ int s_n_miss;
++    __shared__ int s_n_hit;
++
++    const int tid      = threadIdx.x;
++    const int il       = d.il;
++    const int n_expert = d.n_expert;
++    const int n_slots  = d.n_slots;
++
++    for (int i = tid; i < n_expert; i += blockDim.x) {
++        s_sel[i] = 0;
++    }
++    for (int i = tid; i < d.n_layer; i += blockDim.x) {
++        s_clock[i] = d.clock[i];
++    }
++    if (tid == 0) {
++        s_n_miss = 0;
++        s_n_hit  = 0;
++    }
++    __syncthreads();
++
++    // the distinct experts, in order of appearance
++    if (tid == 0) {
++        int n = 0;
++        for (int i = 0; i < n_ids; ++i) {
++            const int e = ids[i];
++            if (e < 0 || e >= n_expert) {
++                moe_cache_report(d, e, -1, MOE_CACHE_ERR_ID, n_expert, e);
++                __trap();
++            }
++            if (!s_sel[e]) {
++                s_sel[e]    = 1;
++                s_uniq[n++] = e;
++            }
++        }
++        s_n_uniq = n;
++    }
++    __syncthreads();
++
++    // CRF of all the selected ones and class of the hits before picking victims
++    const int clk = s_clock[il];
++    for (int i = tid; i < s_n_uniq; i += blockDim.x) {
++        const int e   = s_uniq[i];
++        const int key = il*n_expert + e;
++        const float c = d.crf[key]*exp2f(-(float) (clk - d.last_use[key])/128.0f) + 1.0f;
++        d.crf[key]      = c;
++        d.last_use[key] = clk;
++        const int s = d.slot_maps[key];
++        if (s < n_slots) {
++            d.slot_class[s] = moe_cache_class(c);
++            atomicAdd(&s_n_hit, 1);
++        } else {
++            s_miss[atomicAdd(&s_n_miss, 1)] = e;
++        }
++    }
++    __syncthreads();
++
++    // in expert order, so that the result does not depend on the order of the atomics
++    if (tid == 0) {
++        for (int i = 1; i < s_n_miss; ++i) {
++            const int v = s_miss[i];
++            int j = i - 1;
++            while (j >= 0 && s_miss[j] > v) {
++                s_miss[j + 1] = s_miss[j];
++                j--;
++            }
++            s_miss[j + 1] = v;
++        }
++    }
++    __syncthreads();
++
++    const int n_miss = s_n_miss;
++    for (int m = 0; m < n_miss; ++m) {
++        long long best   = -1;
++        int       best_s = INT_MAX;
++        for (int s = tid; s < n_slots; s += blockDim.x) {
++            const int k = d.key_of[s];
++            long long score;
++            if (k < 0) {
++                score = LLONG_MAX;
++            } else {
++                const int kl = k / n_expert;
++                if (kl == il && s_sel[k - kl*n_expert]) {
++                    continue; // used by this layer
++                }
++                const int age = s_clock[kl] - d.last_use[k];
++                score = (long long) age << (MOE_CACHE_N_CLASS - 1 - d.slot_class[s]); // age/2^class in integers
++            }
++            if (score > best || (score == best && s < best_s)) {
++                best   = score;
++                best_s = s;
++            }
++        }
++#pragma unroll
++        for (int off = WARP_SIZE/2; off > 0; off >>= 1) {
++            const long long o  = __shfl_xor_sync(0xffffffff, best,   off, WARP_SIZE);
++            const int       os = __shfl_xor_sync(0xffffffff, best_s, off, WARP_SIZE);
++            if (o > best || (o == best && os < best_s)) {
++                best   = o;
++                best_s = os;
++            }
++        }
++        if (tid % WARP_SIZE == 0) {
++            s_red_score[tid/WARP_SIZE] = best;
++            s_red_slot [tid/WARP_SIZE] = best_s;
++        }
++        __syncthreads();
++        if (tid == 0) {
++            for (int w = 1; w < (int) (blockDim.x/WARP_SIZE); ++w) {
++                if (s_red_score[w] > best || (s_red_score[w] == best && s_red_slot[w] < best_s)) {
++                    best   = s_red_score[w];
++                    best_s = s_red_slot[w];
++                }
++            }
++            const int e = s_miss[m];
++            if (best < 0 || best_s >= n_slots) {
++                moe_cache_report(d, e, -1, MOE_CACHE_ERR_VICTIM, n_slots, best_s);
++                __trap();
++            }
++            const int key = il*n_expert + e;
++            const int old = d.key_of[best_s];
++            if (old >= 0) {
++                d.slot_maps[old] = n_slots;
++            }
++            d.key_of[best_s]     = key;
++            d.slot_maps[key]     = best_s;
++            d.slot_class[best_s] = moe_cache_class(d.crf[key]);
++            d.fills[1 + 2*m] = e;
++            d.fills[2 + 2*m] = best_s;
++        }
++        __syncthreads();
++    }
++
++    if (tid == 0) {
++        d.fills[0]    = n_miss;
++        d.clock[il]   = clk + n_tokens;
++        d.stats[0]   += s_n_hit;
++        d.stats[1]   += n_miss;
++    }
++    for (int i = tid; i < n_ids; i += blockDim.x) {
++        out[i] = d.slot_maps[il*n_expert + ids[i]];
++    }
++}
++
++// copies the misses from pinned host memory: all the bytes of all the misses in a single index space,
++// four reads in flight per thread because PCIe latency is high
++static __global__ void k_moe_cache_copy(const ggml_cuda_moe_cache_desc d) {
++    __shared__ int s_fill[2*MOE_CACHE_MAX_EXPERT];
++    __shared__ int s_n;
++
++    if (threadIdx.x == 0) {
++        s_n = d.fills[0];
++    }
++    __syncthreads();
++    const int n = s_n;
++    if (n == 0) {
++        return;
++    }
++    for (int i = threadIdx.x; i < 2*n; i += blockDim.x) {
++        s_fill[i] = d.fills[1 + i];
++    }
++    __syncthreads();
++
++    uint32_t pre[GGML_CUDA_MOE_CACHE_MAX_TENSORS + 1];
++    pre[0] = 0;
++#pragma unroll
++    for (int ip = 0; ip < GGML_CUDA_MOE_CACHE_MAX_TENSORS; ++ip) {
++        pre[ip + 1] = pre[ip] + (ip < d.n_tensors ? (uint32_t) (d.nb2[ip]/16) : 0u);
++    }
++    const uint32_t per_fill = pre[d.n_tensors];
++    const uint32_t total    = per_fill*n;
++    const uint32_t stride   = gridDim.x*blockDim.x;
++
++    auto addr = [&](const uint32_t idx, const int4 *& src, int4 *& dst) {
++        const uint32_t f = idx / per_fill;
++        uint32_t r = idx - f*per_fill;
++        int ip = 0;
++        while (r >= pre[ip + 1]) {
++            ip++;
++        }
++        r -= pre[ip];
++        src = (const int4 *) ((const char *) d.src[ip] + (size_t) s_fill[2*f + 0]*d.nb2[ip]) + r;
++        dst = (int4 *)       ((char *)       d.dst[ip] + (size_t) s_fill[2*f + 1]*d.nb2[ip]) + r;
++    };
++
++    uint32_t i = blockIdx.x*blockDim.x + threadIdx.x;
++    for (; i + 3*stride < total; i += 4*stride) {
++        const int4 * s0; int4 * d0; addr(i,            s0, d0);
++        const int4 * s1; int4 * d1; addr(i +   stride, s1, d1);
++        const int4 * s2; int4 * d2; addr(i + 2*stride, s2, d2);
++        const int4 * s3; int4 * d3; addr(i + 3*stride, s3, d3);
++        const int4 a = *s0;
++        const int4 b = *s1;
++        const int4 c = *s2;
++        const int4 e = *s3;
++        *d0 = a;
++        *d1 = b;
++        *d2 = c;
++        *d3 = e;
++    }
++    for (; i < total; i += stride) {
++        const int4 * s0; int4 * d0; addr(i, s0, d0);
++        *d0 = *s0;
++    }
++}
++
++// debug check: each used slot holds the expert it says it holds, and its bytes are those of the host
++// check 1: keys and three 1 KiB windows of each tensor; check 2: every byte
++static __global__ void k_moe_cache_check(const ggml_cuda_moe_cache_desc d, const int32_t * ids, const int n_ids, const int32_t * out) {
++    const int il       = d.il;
++    const int n_expert = d.n_expert;
++    const int n_slots  = d.n_slots;
++
++    if (blockIdx.x == 0) {
++        for (int i = threadIdx.x; i < n_ids; i += blockDim.x) {
++            const int e   = ids[i];
++            const int s   = out[i];
++            const int key = il*n_expert + e;
++            if (s < 0 || s >= n_slots) {
++                moe_cache_report(d, e, s, MOE_CACHE_ERR_SLOT, n_slots, s);
++            } else if (d.key_of[s] != key) {
++                moe_cache_report(d, e, s, MOE_CACHE_ERR_KEY, key, d.key_of[s]);
++            } else if (d.slot_maps[key] != s) {
++                moe_cache_report(d, e, s, MOE_CACHE_ERR_MAP, s, d.slot_maps[key]);
++            }
++        }
++        for (int e = threadIdx.x; e < n_expert; e += blockDim.x) {
++            const int key = il*n_expert + e;
++            const int s   = d.slot_maps[key];
++            if (s < 0 || s > n_slots || (s < n_slots && d.key_of[s] != key)) {
++                moe_cache_report(d, e, s, MOE_CACHE_ERR_LAYER_MAP, key, s >= 0 && s < n_slots ? d.key_of[s] : -1);
++            }
++        }
++    }
++
++    const int n_items = n_ids*d.n_tensors;
++    for (int item = blockIdx.x; item < n_items; item += gridDim.x) {
++        const int i  = item / d.n_tensors;
++        const int ip = item - i*d.n_tensors;
++        const int e  = ids[i];
++        const int s  = out[i];
++        if (e < 0 || e >= n_expert || s < 0 || s >= n_slots) {
++            continue;
++        }
++        const size_t n16 = d.nb2[ip]/16;
++        const int4 * src = (const int4 *) ((const char *) d.src[ip] + (size_t) e*d.nb2[ip]);
++        const int4 * dst = (const int4 *) ((const char *) d.dst[ip] + (size_t) s*d.nb2[ip]);
++        const size_t win = d.check >= 2 ? n16 : min((size_t) 64, n16);
++        const size_t starts[3] = { 0, n16/2 - min(n16/2, win/2), n16 - win };
++        const int n_win = d.check >= 2 ? 1 : 3;
++        for (int w = 0; w < n_win; ++w) {
++            for (size_t j = starts[w] + threadIdx.x; j < starts[w] + win; j += blockDim.x) {
++                const int4 a = src[j];
++                const int4 b = dst[j];
++                if (a.x != b.x || a.y != b.y || a.z != b.z || a.w != b.w) {
++                    moe_cache_report(d, e, s, MOE_CACHE_ERR_DATA, ip, (int) j);
++                    break;
++                }
++            }
++        }
++    }
++}
++
++bool ggml_cuda_moe_cache_lookup(ggml_backend_cuda_context & ctx, ggml_tensor * dst) {
++    if (!g_moe_cache_any) {
++        return false;
++    }
++    const ggml_tensor * src0 = dst->src[0];
++    const ggml_tensor * ids  = dst->src[1];
++    if (src0->type != GGML_TYPE_I32 || dst->type != GGML_TYPE_I32 || ids == nullptr) {
++        return false;
++    }
++    ggml_cuda_moe_cache_desc d;
++    {
++        std::lock_guard<std::mutex> lock(g_moe_cache_mutex);
++        const auto it = g_moe_cache_layers.find(src0->data);
++        if (it == g_moe_cache_layers.end()) {
++            return false;
++        }
++        d = it->second;
++    }
++
++    GGML_ASSERT(ids->type == GGML_TYPE_I32 && ggml_is_contiguous(ids) && ggml_is_contiguous(dst));
++    const int64_t n_ids = ggml_nelements(ids);
++    GGML_ASSERT(ggml_nelements(dst) == n_ids && n_ids > 0 && n_ids % d.n_used == 0);
++
++    cudaStream_t stream = ctx.stream();
++    k_moe_cache_plan<<<1, MOE_CACHE_PLAN_THREADS, 0, stream>>>(d, (const int32_t *) ids->data, (int) n_ids, (int) (n_ids/d.n_used), (int32_t *) dst->data);
++    CUDA_CHECK(cudaGetLastError());
++    // LLAMA_MOE_CACHE_FAULT=1 does not copy the misses: only useful to check that LLAMA_MOE_CACHE_CHECK detects them
++    static const bool fault = getenv("LLAMA_MOE_CACHE_FAULT") != nullptr && atoi(getenv("LLAMA_MOE_CACHE_FAULT")) != 0;
++    if (!fault) {
++        k_moe_cache_copy<<<d.copy_blocks, 256, 0, stream>>>(d);
++        CUDA_CHECK(cudaGetLastError());
++    }
++    if (d.check > 0) {
++        k_moe_cache_check<<<32, 256, 0, stream>>>(d, (const int32_t *) ids->data, (int) n_ids, (const int32_t *) dst->data);
++        CUDA_CHECK(cudaGetLastError());
++    }
++    return true;
++}
++
++// pointer through which the GPU reads pinned host memory, nullptr if not pinned
++static const void * moe_cache_device_ptr(const void * p) {
++    cudaPointerAttributes attr;
++    if (cudaPointerGetAttributes(&attr, p) != cudaSuccess) {
++        (void) cudaGetLastError();
++        return nullptr;
++    }
++    if (attr.type != cudaMemoryTypeHost || attr.devicePointer == nullptr) {
++        return nullptr;
++    }
++    return attr.devicePointer;
++}
++
++bool ggml_backend_cuda_moe_cache_register(ggml_backend_t backend, const void * key, const ggml_cuda_moe_cache_desc * desc) {
++    if (!ggml_backend_is_cuda(backend) || key == nullptr || desc == nullptr) {
++        return false;
++    }
++    ggml_backend_cuda_context * cuda_ctx = (ggml_backend_cuda_context *) backend->context;
++    ggml_cuda_set_device(cuda_ctx->device);
++
++    ggml_cuda_moe_cache_desc d = *desc;
++    if (d.n_expert <= 0 || d.n_expert > MOE_CACHE_MAX_EXPERT || d.n_layer <= 0 || d.n_layer > MOE_CACHE_MAX_LAYER ||
++            d.il < 0 || d.il >= d.n_layer || d.n_slots <= 0 || d.n_used <= 0 ||
++            d.n_tensors <= 0 || d.n_tensors > GGML_CUDA_MOE_CACHE_MAX_TENSORS || d.copy_blocks <= 0) {
++        return false;
++    }
++    size_t per_fill = 0;
++    for (int ip = 0; ip < d.n_tensors; ++ip) {
++        if (d.nb2[ip] % 16 != 0 || (uintptr_t) d.src[ip] % 16 != 0 || (uintptr_t) d.dst[ip] % 16 != 0) {
++            return false;
++        }
++        d.src[ip] = moe_cache_device_ptr(d.src[ip]);
++        if (d.src[ip] == nullptr) {
++            return false;
++        }
++        per_fill += d.nb2[ip]/16;
++    }
++    // the copy kernel indices are 32-bit
++    if (per_fill*d.n_expert >= UINT32_MAX/2) {
++        return false;
++    }
++    if (d.report != nullptr) {
++        d.report = (int32_t *) moe_cache_device_ptr(d.report);
++        if (d.report == nullptr) {
++            return false;
++        }
++    }
++
++    // load the kernels now: not during graph capture
++    cudaFuncAttributes attr;
++    CUDA_CHECK(cudaFuncGetAttributes(&attr, k_moe_cache_plan));
++    CUDA_CHECK(cudaFuncGetAttributes(&attr, k_moe_cache_copy));
++    CUDA_CHECK(cudaFuncGetAttributes(&attr, k_moe_cache_check));
++
++    std::lock_guard<std::mutex> lock(g_moe_cache_mutex);
++    g_moe_cache_layers[key] = d;
++    g_moe_cache_any = true;
++    return true;
++}
++
++void ggml_backend_cuda_moe_cache_unregister(const void * key) {
++    std::lock_guard<std::mutex> lock(g_moe_cache_mutex);
++    g_moe_cache_layers.erase(key);
++    g_moe_cache_any = !g_moe_cache_layers.empty();
++}
+diff --git a/ggml/src/ggml-cuda/moe-cache.cuh b/ggml/src/ggml-cuda/moe-cache.cuh
+new file mode 100644
+index 0000000..6bb47a5
+--- /dev/null
++++ b/ggml/src/ggml-cuda/moe-cache.cuh
+@@ -0,0 +1,5 @@
++#include "common.cuh"
++
++// get_rows of the slot map of a layer registered in the MoE expert cache: plans, copies the misses and writes the slots
++// returns false if dst is not one of those lookups
++bool ggml_cuda_moe_cache_lookup(ggml_backend_cuda_context & ctx, ggml_tensor * dst);
+diff --git a/ggml/src/ggml-cuda/norm.cu b/ggml/src/ggml-cuda/norm.cu
+index f646271..e1c658d 100644
+--- a/ggml/src/ggml-cuda/norm.cu
++++ b/ggml/src/ggml-cuda/norm.cu
+@@ -1,5 +1,6 @@
+ #include "norm.cuh"
+ #include "convert.cuh"
++#include "mmvq.cuh"
+ #include <cstdint>
+ 
+ template <int block_size, bool do_multiply = false, bool do_add = false>
+@@ -149,7 +150,8 @@ static __global__ void rms_norm_f32(const T *     x,
+                                     const uint3   add_nrows_packed     = make_uint3(0, 0, 0),
+                                     const uint3   add_nchannels_packed = make_uint3(0, 0, 0),
+                                     const uint3   add_nsamples_packed  = make_uint3(0, 0, 0),
+-                                    const float   scale_out            = 1.0f) {
++                                    const float   scale_out            = 1.0f,
++                                    block_q8_1  * q8                   = nullptr) {
+     ggml_cuda_pdl_lc();
+     const int nrows = gridDim.x;
+     const int row   = blockIdx.x;
+@@ -228,6 +230,33 @@ static __global__ void rms_norm_f32(const T *     x,
+                             r.w *= scale_out;
+                         }
+                         rms_norm_store4(dstc, i, r);
++                        if constexpr (std::is_same_v<T, float>) {
++                            if (q8 != nullptr) {
++                                // q8_1 of the output (a single row), same as quantize_q8_1: 8 consecutive threads hold a block of 32
++                                float amax = fmaxf(fmaxf(fabsf(r.x), fabsf(r.y)), fmaxf(fabsf(r.z), fabsf(r.w)));
++#pragma unroll
++                                for (int o = 4; o > 0; o >>= 1) {
++                                    amax = fmaxf(amax, __shfl_xor_sync(0xFFFFFFFF, amax, o, 8));
++                                }
++                                const float  d  = amax / 127.0f;
++                                const int8_t q0 = amax == 0.0f ? 0 : roundf(r.x / d);
++                                const int8_t q1 = amax == 0.0f ? 0 : roundf(r.y / d);
++                                const int8_t q2 = amax == 0.0f ? 0 : roundf(r.z / d);
++                                const int8_t q3 = amax == 0.0f ? 0 : roundf(r.w / d);
++                                int sum = (int) q0 + (int) q1 + (int) q2 + (int) q3;
++#pragma unroll
++                                for (int o = 4; o > 0; o >>= 1) {
++                                    sum += __shfl_xor_sync(0xFFFFFFFF, sum, o, 8);
++                                }
++                                block_q8_1 * b = q8 + i/8;
++                                char4 qv;
++                                qv.x = q0; qv.y = q1; qv.z = q2; qv.w = q3;
++                                *((char4 *) b->qs + i%8) = qv;
++                                if (i % 8 == 0) {
++                                    b->ds = make_half2(d, d * sum);
++                                }
++                            }
++                        }
+                     }
+                 }
+             } else {
+@@ -497,7 +526,7 @@ static void group_norm_f32_cuda(
+             mul, mul_stride_row, mul_stride_channel, mul_stride_sample, \
+             mul_ncols_packed, mul_nrows_packed, mul_nchannels_packed, mul_nsamples_packed, \
+             add, add_stride_row, add_stride_channel, add_stride_sample, \
+-            add_ncols_packed, add_nrows_packed, add_nchannels_packed, add_nsamples_packed, scale_out); \
++            add_ncols_packed, add_nrows_packed, add_nchannels_packed, add_nsamples_packed, scale_out, q8); \
+     } while (0)
+ 
+ template <bool do_multiply, bool do_add, bool do_scale, typename T_add = float, typename T>
+@@ -509,7 +538,7 @@ static void rms_norm_f32_dispatch(
+         const uint3    mul_ncols_packed, const uint3 mul_nrows_packed, const uint3 mul_nchannels_packed, const uint3 mul_nsamples_packed,
+         const ggml_tensor * add_t, const int64_t add_stride_row, const int64_t add_stride_channel, const int64_t add_stride_sample,
+         const uint3    add_ncols_packed, const uint3 add_nrows_packed, const uint3 add_nchannels_packed, const uint3 add_nsamples_packed,
+-        cudaStream_t   stream, const float scale_out = 1.0f) {
++        cudaStream_t   stream, const float scale_out = 1.0f, block_q8_1 * q8 = nullptr) {
+     static_assert(!do_add || do_multiply, "fusing add is not supported without multiplying");
+     static_assert(!do_scale || !do_multiply, "fusing scale is not supported with multiplying");
+ 
+@@ -530,6 +559,9 @@ static void rms_norm_f32_dispatch(
+     }
+ 
+     const int n4 = ncols / 4;
++    if (!vec || !std::is_same_v<T, float>) {
++        q8 = nullptr;
++    }
+     if (vec) {
+         if (n4 <= 32) {
+             RMS_NORM_LAUNCH(32,   1, true);
+@@ -594,7 +626,8 @@ static void rms_norm_mul_f32_cuda(const ggml_tensor * x_t,
+                                   const uint32_t add_nchannels,
+                                   const uint32_t add_nsamples,
+                                   const float    eps,
+-                                  cudaStream_t   stream) {
++                                  cudaStream_t   stream,
++                                  block_q8_1   * q8 = nullptr) {
+     const dim3 blocks_num(nrows, MIN(nchannels, UINT16_MAX), MIN(nsamples, UINT16_MAX));
+     if (mul_t == nullptr) {
+         rms_norm_f32_cuda(x_t, dst, ncols, nrows, nchannels, nsamples, stride_row, stride_channel, stride_sample, eps, stream);
+@@ -611,7 +644,7 @@ static void rms_norm_mul_f32_cuda(const ggml_tensor * x_t,
+             blocks_num, x_t, dst, ncols, nchannels, nsamples, stride_row, stride_channel, stride_sample, eps,
+             mul_t, mul_stride_row, mul_stride_channel, mul_stride_sample,
+             mul_ncols_packed, mul_nrows_packed, mul_nchannels_packed, mul_nsamples_packed,
+-            nullptr, 0, 0, 0, zero_packed, zero_packed, zero_packed, zero_packed, stream);
++            nullptr, 0, 0, 0, zero_packed, zero_packed, zero_packed, zero_packed, stream, 1.0f, q8);
+     } else {
+         const uint3 add_ncols_packed     = init_fastdiv_values(add_ncols);
+         const uint3 add_nrows_packed     = init_fastdiv_values(add_nrows);
+@@ -887,6 +920,13 @@ void ggml_cuda_op_rms_norm_fused(ggml_backend_cuda_context & ctx, ggml_tensor *
+     const int mul_nchannels = mul_src->ne[2];
+     const int mul_nsamples  = mul_src->ne[3];
+ 
++    // a row read by a nearby mmvq: the kernel also leaves its q8_1 (see q8_cache)
++    // same conditions as the vector path of rms_norm_f32_dispatch, the only one that writes the q8_1
++    const bool q8_ok = ne01*ne02*ne03 == 1 && rms_norm_src->type == GGML_TYPE_F32 && mul_src->ne[0] == ne00 &&
++        ggml_are_same_shape(mul_tensor, rms_norm_src) && ne00 % 4 == 0 && (uintptr_t) mul_tensor->data % 16 == 0 &&
++        ggml_cuda_is_aligned(rms_norm_src, 16) && ggml_cuda_is_aligned(mul_src, 16);
++    block_q8_1 * q8 = q8_ok ? ggml_cuda_q8_cache_produce(ctx, mul_tensor) : nullptr;
++
+     rms_norm_launch_typed(mul_tensor, [&](auto * dst_d) {
+         rms_norm_mul_f32_cuda(rms_norm_src, mul_src, nullptr, dst_d,
+                               ne00, ne01, ne02, ne03,
+@@ -895,7 +935,7 @@ void ggml_cuda_op_rms_norm_fused(ggml_backend_cuda_context & ctx, ggml_tensor *
+                               mul_ncols, mul_nrows, mul_nchannels, mul_nsamples,
+                               /*add_s00*/ 0, 0, 0,
+                               0, 0, 0, 0,
+-                              eps, stream);
++                              eps, stream, q8);
+     });
+ }
+ 
+diff --git a/src/llama-context.cpp b/src/llama-context.cpp
+index 5544dc5..3dfc1af 100644
+--- a/src/llama-context.cpp
++++ b/src/llama-context.cpp
+@@ -3173,6 +3173,9 @@ ggml_status llama_context::graph_compute(
+     }
+ 
+     copy_experts.reset();
++    if (moe_cache) {
++        moe_cache->begin_graph();
++    }
+ 
+     auto status = ggml_backend_sched_graph_compute_async(sched.get(), gf);
+     if (status != GGML_STATUS_SUCCESS) {
+diff --git a/src/llama-moe-cache.cpp b/src/llama-moe-cache.cpp
+index 69995e8..a0ee668 100644
+--- a/src/llama-moe-cache.cpp
++++ b/src/llama-moe-cache.cpp
+@@ -7,6 +7,7 @@
+ #include "llama-model.h"
+ 
+ #include "ggml-cpp.h"
++#include "ggml-cuda.h"
+ 
+ #include <algorithm>
+ #include <array>
+@@ -915,6 +916,10 @@ struct llama_moe_cache::impl {
+         ggml_context_ptr ctx;
+         ggml_backend_buffer_ptr buf;
+         size_t buf_size = 0;
++
++        // GPU planning: pinned memory where the GPU publishes the first error it detects
++        ggml_backend_buffer_ptr report_buf;
++        volatile int32_t * report = nullptr;
+     };
+ 
+     // layers of the same device with the same expert tensor layout share the banks and the LRU of a group
+@@ -929,11 +934,23 @@ struct llama_moe_cache::impl {
+         size_t host_bytes = 0;
+         int32_t n_slots = 0;
+         moe_cache_lru lru;
++
++        // GPU planning: I32 state in VRAM, see ggml_cuda_moe_cache_desc; offsets in elements
++        ggml_tensor * state = nullptr;
++        size_t offs_slot_maps = 0;
++        size_t offs_key_of    = 0;
++        size_t offs_class     = 0;
++        size_t offs_crf       = 0;
++        size_t offs_last_use  = 0;
++        size_t offs_clock     = 0;
++        size_t offs_fills     = 0;
++        bool   mirror_dirty   = true; // the host copy of the maps (lru.slot_map) does not reflect VRAM
+     };
+ 
+     struct layer {
+         int32_t ig = -1;                    // -1 if the layer is not cached
+         ggml_tensor * slot_map = nullptr;   // I32 [1, n_expert] in host memory
++        ggml_tensor * slot_map_dev = nullptr; // I32 [1, n_expert] view of the state in VRAM, the lookup of the GPU planning
+         ggml_tensor * slot_map_cpu = nullptr; // looked up in place of slot_map by the graphs with a CPU part, if cpu_share > 0, its data is not used
+         ggml_tensor * cpu_map  = nullptr;   // I32 [1, n_expert] in host memory, if cpu_share > 0
+         std::vector<int32_t> cpu_experts;   // experts set in cpu_map
+@@ -980,6 +997,14 @@ struct llama_moe_cache::impl {
+     int32_t  n_zero    = 0; // zero slots per group
+ 
+     std::unique_ptr<moe_cache_reader> reader;
++
++    // GPU planning (LLAMA_MOE_CACHE_GPU=0 disables it), LLAMA_MOE_CACHE_CHECK=1/2 checks each used slot
++    bool    gpu       = false;
++    int32_t gpu_check = 0;
++    void (*unregister_fn)(const void *) = nullptr;
++    std::vector<const void *> registered;
++    uint64_t stats_every = 0;
++    uint64_t n_graphs    = 0;
+     std::vector<moe_cache_reader::range> uploads;
+     moe_cache_pins pins;
+ 
+@@ -1142,6 +1167,7 @@ struct llama_moe_cache::impl {
+                 n_scales += std::count_if(rows.begin(), rows.end(), [](int64_t r) { return r > 0; });
+             }
+             n_tensors[g.id] += (g.ref.size() + n_scales)*(1 + g.layers.size()) + g.n_scalar;
++            n_tensors[g.id] += 1 + g.layers.size(); // GPU planning state and its maps
+             n_tensors_host  += g.layers.size()*(n_zero > 0 ? 3 : 1); // slot maps and CPU map
+         }
+         if (n_tensors_host == 0) {
+@@ -1194,9 +1220,27 @@ struct llama_moe_cache::impl {
+                 }
+                 g.scale_banks.push_back(scale_banks);
+             }
++            {
++                // statistics (u64) first, because of alignment
++                const size_t n_layer  = layers.size();
++                const size_t n_exp    = g.ref[0]->ne[2];
++                size_t n = 8;
++                g.offs_slot_maps = n; n += n_layer*n_exp;
++                g.offs_key_of    = n; n += g.n_slots;
++                g.offs_class     = n; n += g.n_slots;
++                g.offs_crf       = n; n += n_layer*n_exp;
++                g.offs_last_use  = n; n += n_layer*n_exp;
++                g.offs_clock     = n; n += n_layer;
++                g.offs_fills     = n; n += 1 + 2*n_exp;
++                g.state = ggml_new_tensor_1d(ctx, GGML_TYPE_I32, n);
++                ggml_format_name(g.state, "moe_cache.%zu.state", ig);
++            }
+             for (int32_t il : g.layers) {
+                 layer & l = layers[il];
+                 l.ig      = (int32_t) ig;
++                l.slot_map_dev = ggml_view_2d(ctx, g.state, 1, g.ref[0]->ne[2], sizeof(int32_t),
++                    (g.offs_slot_maps + (size_t) il*g.ref[0]->ne[2])*sizeof(int32_t));
++                ggml_format_name(l.slot_map_dev, "moe_cache.slot_map_dev-%d", il);
+                 std::vector<llama_moe_cache_scales> scales;
+                 l.experts = llama_moe_cache_layer_experts(model.layers[il], &model.w_scales, &scales);
+                 l.scales.resize(l.experts.size());
+@@ -1285,6 +1329,18 @@ struct llama_moe_cache::impl {
+                     }
+                 }
+             }
++
++            for (group & g : groups) {
++                if (g.state == nullptr) {
++                    continue;
++                }
++                std::vector<int32_t> st(ggml_nelements(g.state), 0);
++                const size_t n_le = layers.size()*(size_t) g.ref[0]->ne[2];
++                std::fill(st.begin() + g.offs_slot_maps, st.begin() + g.offs_slot_maps + n_le, g.n_slots);
++                std::fill(st.begin() + g.offs_key_of,    st.begin() + g.offs_key_of + g.n_slots, -1);
++                std::fill(st.begin() + g.offs_last_use,  st.begin() + g.offs_last_use + n_le, -1);
++                ggml_backend_tensor_set(g.state, st.data(), 0, ggml_nbytes(g.state));
++            }
+         }
+ 
+         // as weights, the ops that read the banks run on the device and the slot maps are copied with the copy callback
+@@ -1380,6 +1436,182 @@ struct llama_moe_cache::impl {
+                     }
+                 }
+             }
++
++            init_gpu();
++        }
++    }
++
++    // GPU planning needs: all experts in pinned memory that the GPU can read, no scales,
++    // no misses on the CPU, no direct I/O and no trace (which needs the ids on the host)
++    void init_gpu() {
++        const char * env = getenv("LLAMA_MOE_CACHE_GPU");
++        if (env != nullptr && *env != '\0' && atoi(env) == 0) {
++            return;
++        }
++        const char * why = nullptr;
++        if (n_zero > 0) {
++            why = "misses on the CPU";
++        } else if (reader) {
++            why = "direct I/O";
++        } else if (trace != nullptr) {
++            why = "trace";
++        }
++        for (const group & g : groups) {
++            for (const auto & sb : g.scale_banks) {
++                if (why == nullptr && (sb[0] != nullptr || sb[1] != nullptr)) {
++                    why = "expert scales";
++                }
++            }
++        }
++        if (const char * v = getenv("LLAMA_MOE_CACHE_STATS")) {
++            stats_every = (uint64_t) std::max(0, atoi(v));
++        }
++        if (const char * v = getenv("LLAMA_MOE_CACHE_CHECK")) {
++            gpu_check = std::clamp(atoi(v), 0, 2);
++        }
++        int32_t copy_blocks = 64;
++        if (const char * v = getenv("LLAMA_MOE_CACHE_COPY_BLOCKS")) {
++            copy_blocks = std::clamp(atoi(v), 1, 4096);
++        }
++
++        using register_fn_t = bool (*)(ggml_backend_t, const void *, const ggml_cuda_moe_cache_desc *);
++        for (size_t id = 0; id < devices.size() && why == nullptr; ++id) {
++            device & d = devices[id];
++            if (d.host_bytes == 0 || !d.buf) {
++                continue;
++            }
++            ggml_backend_dev_t dev = ggml_backend_get_device(d.backend);
++            ggml_backend_reg_t reg = ggml_backend_dev_backend_reg(dev);
++            auto * register_fn = (register_fn_t) ggml_backend_reg_get_proc_address(reg, "ggml_backend_cuda_moe_cache_register");
++            unregister_fn = (void (*)(const void *)) ggml_backend_reg_get_proc_address(reg, "ggml_backend_cuda_moe_cache_unregister");
++            ggml_backend_buffer_type_t buft_pin = ggml_backend_dev_host_buffer_type(dev);
++            if (register_fn == nullptr || unregister_fn == nullptr || buft_pin == nullptr) {
++                why = "backend without GPU planning";
++                break;
++            }
++            d.report_buf.reset(ggml_backend_buft_alloc_buffer(buft_pin, 64));
++            if (!d.report_buf) {
++                why = "no pinned memory for the error report";
++                break;
++            }
++            d.report = (volatile int32_t *) ggml_backend_buffer_get_base(d.report_buf.get());
++            for (int i = 0; i < 16; ++i) {
++                d.report[i] = 0;
++            }
++            for (group & g : groups) {
++                if (g.id != (int32_t) id || g.n_slots == 0 || why != nullptr) {
++                    continue;
++                }
++                int32_t * base = (int32_t *) g.state->data;
++                for (int32_t il : g.layers) {
++                    const layer & l = layers[il];
++                    if (l.experts.size() > GGML_CUDA_MOE_CACHE_MAX_TENSORS) {
++                        why = "too many expert tensors";
++                        break;
++                    }
++                    ggml_cuda_moe_cache_desc desc = {};
++                    desc.il          = il;
++                    desc.n_layer     = (int32_t) layers.size();
++                    desc.n_expert    = (int32_t) g.ref[0]->ne[2];
++                    desc.n_slots     = g.n_slots;
++                    desc.n_tensors   = (int32_t) l.experts.size();
++                    desc.n_used      = n_expert_used;
++                    desc.check       = gpu_check;
++                    desc.copy_blocks = copy_blocks;
++                    desc.slot_maps   = base + g.offs_slot_maps;
++                    desc.key_of      = base + g.offs_key_of;
++                    desc.slot_class  = base + g.offs_class;
++                    desc.crf         = (float *) (base + g.offs_crf);
++                    desc.last_use    = base + g.offs_last_use;
++                    desc.clock       = base + g.offs_clock;
++                    desc.fills       = base + g.offs_fills;
++                    desc.stats       = (unsigned long long *) base;
++                    for (size_t ip = 0; ip < l.experts.size(); ++ip) {
++                        GGML_ASSERT(l.experts[ip]->nb[2] == g.banks[ip]->nb[2]);
++                        desc.src[ip] = l.experts[ip]->data;
++                        desc.dst[ip] = g.banks[ip]->data;
++                        desc.nb2[ip] = l.experts[ip]->nb[2];
++                    }
++                    desc.report = (int32_t *) d.report;
++                    if (!register_fn(d.backend, l.slot_map_dev->data, &desc)) {
++                        why = "the GPU cannot read the host experts (not in pinned memory)";
++                        break;
++                    }
++                    registered.push_back(l.slot_map_dev->data);
++                }
++            }
++        }
++        if (why != nullptr) {
++            for (const void * key : registered) {
++                unregister_fn(key);
++            }
++            registered.clear();
++            LLAMA_LOG_INFO("%s: MoE cache planned on the host: %s\n", __func__, why);
++            return;
++        }
++        if (registered.empty()) {
++            return;
++        }
++        gpu = true;
++        LLAMA_LOG_INFO("%s: MoE cache planned on the GPU: %zu layers, %d copy blocks, check %d\n", __func__, registered.size(), copy_blocks, gpu_check);
++    }
++
++    // the first error published by the GPU check
++    void check_report() const {
++        for (const device & d : devices) {
++            if (d.report != nullptr && d.report[0] != 0) {
++                GGML_ABORT("MoE cache: GPU check failed: layer %d, expert %d, slot %d, kind %d (expected %d, found %d)",
++                    d.report[1], d.report[2], d.report[3], d.report[4], d.report[5], d.report[6]);
++            }
++        }
++    }
++
++    void begin_graph() {
++        if (!gpu) {
++            return;
++        }
++        check_report();
++        for (group & g : groups) {
++            g.mirror_dirty = true;
++        }
++        // LLAMA_MOE_CACHE_STATS=N: every N graphs, the accumulated hits (reads VRAM waiting for the GPU: for measuring only)
++        if (stats_every > 0 && ++n_graphs % stats_every == 0) {
++            for (const device & d : devices) {
++                if (d.host_bytes > 0) {
++                    ggml_backend_synchronize(d.backend);
++                }
++            }
++            uint64_t hits = 0;
++            uint64_t misses = 0;
++            for (const group & g : groups) {
++                if (g.state == nullptr || g.n_slots == 0) {
++                    continue;
++                }
++                uint64_t st[4];
++                ggml_backend_tensor_get(g.state, st, 0, sizeof(st));
++                hits   += st[0];
++                misses += st[1];
++            }
++            LLAMA_LOG_INFO("llama_moe_cache: GPU: %llu graphs, hits = %llu, misses = %llu, hit rate = %.2f%%\n", (unsigned long long) n_graphs,
++                (unsigned long long) hits, (unsigned long long) misses, hits + misses > 0 ? 100.0*hits/(hits + misses) : 0.0);
++        }
++    }
++
++    // hits and misses counted on the GPU
++    void read_gpu_stats() {
++        for (const group & g : groups) {
++            if (g.state == nullptr || g.n_slots == 0) {
++                continue;
++            }
++            uint64_t st[4];
++            ggml_backend_tensor_get(g.state, st, 0, sizeof(st));
++            stats_small.hits   += st[0];
++            stats_small.misses += st[1];
++            size_t expert_bytes = 0;
++            for (const ggml_tensor * t : g.ref) {
++                expert_bytes += t->nb[2];
++            }
++            stats_small.bytes += st[1]*expert_bytes;
+         }
+     }
+ 
+@@ -1427,6 +1659,18 @@ struct llama_moe_cache::impl {
+     }
+ 
+     ~impl() {
++        if (gpu) {
++            read_gpu_stats();
++            for (const void * key : registered) {
++                unregister_fn(key);
++            }
++            for (const device & d : devices) {
++                if (d.report != nullptr && d.report[0] != 0) {
++                    LLAMA_LOG_ERROR("llama_moe_cache: GPU check failed: layer %d, expert %d, slot %d, kind %d (expected %d, found %d)\n",
++                        d.report[1], d.report[2], d.report[3], d.report[4], d.report[5], d.report[6]);
++                }
++            }
++        }
+         log_stats();
+         if (trace != nullptr) {
+             fclose(trace);
+@@ -1445,6 +1689,9 @@ struct llama_moe_cache::impl {
+         if (n_tokens == 0 || n_tokens > max_batch || std::min(n_tokens*n_expert_used, l.slot_map->ne[1]) > groups[l.ig].n_slots) {
+             return nullptr;
+         }
++        if (gpu) {
++            return n_expert_used == this->n_expert_used ? l.slot_map_dev : nullptr;
++        }
+         GGML_ASSERT(!cpu_part || l.slot_map_cpu != nullptr);
+         return cpu_part ? l.slot_map_cpu : l.slot_map;
+     }
+@@ -1492,6 +1739,19 @@ struct llama_moe_cache::impl {
+             return 0;
+         }
+ 
++        // GPU planning changes the maps in VRAM: fetch them once per graph
++        if (gpu && groups[layers[b.il].ig].mirror_dirty) {
++            group & gm = groups[layers[b.il].ig];
++            const size_t n_exp = gm.ref[0]->ne[2];
++            std::vector<int32_t> maps(layers.size()*n_exp);
++            ggml_backend_tensor_get_async(backend, gm.state, maps.data(), gm.offs_slot_maps*sizeof(int32_t), maps.size()*sizeof(int32_t));
++            ggml_backend_synchronize(backend);
++            for (int32_t il : gm.layers) {
++                memcpy(gm.lru.slot_map[il], maps.data() + il*n_exp, n_exp*sizeof(int32_t));
++            }
++            gm.mirror_dirty = false;
++        }
++
+         // large batches only read the cache, so the experts used in generation stay in it
+         const int32_t * slots = g.lru.slot_map[b.il];
+         if (slots == nullptr || slots[e] >= g.n_slots) {
+@@ -1770,6 +2030,10 @@ void llama_moe_cache::flush_uploads(ggml_backend_t backend) {
+     }
+ }
+ 
++void llama_moe_cache::begin_graph() {
++    pimpl->begin_graph();
++}
++
+ std::map<ggml_backend_buffer_type_t, size_t> llama_moe_cache::memory_breakdown() const {
+     std::map<ggml_backend_buffer_type_t, size_t> res;
+     for (const auto & d : pimpl->devices) {
+diff --git a/src/llama-moe-cache.h b/src/llama-moe-cache.h
+index e600a81..f9bc04c 100644
+--- a/src/llama-moe-cache.h
++++ b/src/llama-moe-cache.h
+@@ -38,6 +38,8 @@ enum llama_moe_cache_scale {
+ 
+ // keeps recently and repeatedly used experts of host-resident MoE layers in a device buffer
+ // each layer has a slot map in host memory: when the scheduler copies it to the device, the copy callback uploads the missing experts
++// with GPU planning (CUDA, experts in pinned memory, no CPU share) the map and the state live in VRAM:
++// the lookup is a get_rows that the CUDA backend replaces with a kernel that plans and fetches the misses, without going back to the CPU
+ class llama_moe_cache {
+ public:
+     // backends are all the backends of the context, each GPU gets its own cache of the given size for the layers assigned to it
+@@ -79,6 +81,10 @@ public:
+ 
+     std::map<ggml_backend_buffer_type_t, size_t> memory_breakdown() const;
+ 
++    // before computing each graph: with GPU planning, check whether its check found an error
++    // and mark as stale the host copy of the slot maps (used by copy_experts)
++    void begin_graph();
++
+ private:
+     struct impl;
+     std::unique_ptr<impl> pimpl;
